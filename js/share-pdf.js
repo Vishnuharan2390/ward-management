@@ -68,7 +68,8 @@ const SharePdf = (() => {
   function wardPdf(cases, meta, post) {
     const ward = post ? 'POST-OP WARD' : 'PRE-OP WARD';
     const posted = cases.filter((c) => c.status === 'posted').length;
-    const body = cases.map((c, i) => {
+    const GREEN = [15, 90, 39];
+    const rowsOf = (c, i) => {
       const dx = [U(c.diagnosis)];
       // no plan here — the diagnosis, and the procedure once it is done
       if (c.procedureDone) dx.push('DONE: ' + U(c.procedureDone));
@@ -81,8 +82,19 @@ const SharePdf = (() => {
         lines(opTodoText(c)).join('\n'),
         post ? U(c.scheme) : clean(assessmentScheme(c)),
       ];
+    };
+    // today's work done: a dark-green row under the patient
+    const body = [];
+    const postedRows = new Set();
+    cases.forEach((c, i) => {
+      if (c.status === 'posted') postedRows.add(body.length);
+      body.push(rowsOf(c, i));
+      const done = workDoneToday(c);
+      if (done.length) {
+        body.push(['', { content: 'WORK DONE: ' + done.map((x) => clean(U(x.text))).join('; '), colSpan: 5,
+          styles: { textColor: GREEN, fontStyle: 'bold', fontSize: 8, fillColor: [232, 245, 236] } }]);
+      }
     });
-    const postedRows = new Set(cases.map((c, i) => (c.status === 'posted' ? i : -1)).filter((i) => i >= 0));
     const d = tablePdf(`${unitName(meta.unitId)} - ${ward} STATUS`, `${fmtDate(todayISO())} - ${cases.length} cases${posted ? ` - ${posted} posted` : ''}`,
       ['NO', 'NAME', post ? 'DIAGNOSIS / PROCEDURE' : 'DIAGNOSIS', 'INVESTIGATION', 'OPINIONS', post ? 'SCHEME' : 'PAC / SCHEME'], body,
       // 138 mm across: no 8 · name 26 · diagnosis 30 · investigation 27 · opinions 26 · scheme 21

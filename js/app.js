@@ -963,10 +963,10 @@ const App = (() => {
   }
   // "Work done" typed by hand: something told orally and done, never written in the app
   const oralHTML = () => `<div class="rv-oral">
-      <textarea data-rv-oral-text rows="2" placeholder="Work done (told orally, not in the list) — e.g. DRESSING DONE, FOLEY'S REMOVED"></textarea>
+      <textarea data-rv-oral-text rows="2"></textarea>
       <button type="button" class="btn small primary" data-rv-oral>Add work done</button></div>`;
   // Work done today, for the ward page's To do's (dark green)
-  const doneToday = (c) => listOf(c.doneLog).filter((d) => (d.at || 0) >= dayStart()).sort((a, b) => (a.at || 0) - (b.at || 0));
+  const doneToday = workDoneToday;
   const doneTodayHTML = (c) => { const d = doneToday(c); return d.length ? `<ul class="nb-workdone">${d.map((x) => `<li>✓ ${esc(x.text)}</li>`).join('')}</ul>` : ''; };
   function reviewRows(c, items) {
     const when = (at) => {

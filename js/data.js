@@ -446,6 +446,9 @@ function earlierTodos(c, t0 = dayStart()) {
   ];
 }
 
+// Work done today (results / done from "From earlier rounds" + work done typed by hand), oldest first
+const workDoneToday = (c) => listOf(c.doneLog).filter((d) => (d.at || 0) >= dayStart()).sort((a, b) => (a.at || 0) - (b.at || 0));
+
 function allTodos(c) {
   return [
     ...earlierTodos(c, Infinity),

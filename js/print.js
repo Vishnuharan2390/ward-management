@@ -143,7 +143,8 @@ const Print = (() => {
         <td class="nb-todo">${invTodoText(c).split('\n').filter((t) => t.trim()).map((t) => `<span>${esc(t)}</span>`).join('')}</td>
         <td class="nb-todo">${opTodoText(c).split('\n').filter((t) => t.trim()).map((t) => `<span>${esc(t)}</span>`).join('')}</td>
         <td>${esc(assessmentScheme(c))}</td>
-      </tr>`).join('');
+      </tr>${workDoneToday(c).length ? `
+      <tr class="pr-workdone"><td></td><td colspan="5">WORK DONE: ${workDoneToday(c).map((x) => esc(String(x.text).toUpperCase())).join('; ')}</td></tr>` : ''}`).join('');
     const html = `
       <div class="pr nb">
         <div class="nb-head"><b>${esc(unitName(meta.unitId))} — ${esc(title)}</b><span>${fmtDate(todayISO())} · ${cases.length} cases</span></div>

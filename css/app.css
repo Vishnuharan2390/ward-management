@@ -2084,3 +2084,5 @@ details.staff-unit.fold:not([open]) > summary { margin: 0; }
 .nb-workdone li { margin: .1rem 0; }
 html[data-ui="graphite"] .nb-workdone, html[data-ui="midnight"] .nb-workdone, html[data-ui="nord"] .nb-workdone,
 html[data-ui="lavender"] .nb-workdone, html[data-ui="amoled"] .nb-workdone, html[data-ui="dos"] .nb-workdone { color: #6fd89a; background: rgba(60, 200, 110, .12); }
+/* ward status printout: today's work done under the patient, dark green */
+.pr-workdone td { color: #0f5a27 !important; background: #e8f5ec !important; font-weight: 700; font-size: 90%; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
