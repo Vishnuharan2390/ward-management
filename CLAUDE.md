@@ -70,6 +70,11 @@
   forms ("90-A", "90A ORTHO 1", "ward 90a", "101 ICU", "pay ward") to the listed ward, else blank; tagSpecs rewrites stored wards with it;
   import / OT quick-add / WhatsApp import save through it.
 
+## CBC units
+- WBC and PLT are ×10³/µL (LAB_GROUPS: thou: true, ranges 4 – 11 and 150 – 450): typed 11.7 / 167. parseNum with p.thou reads older
+  entries too (11700 → 11.7; PLT < 10 = lakhs, 2.4 → 240; "2.4 L" → 240; "45k" → 45). Lab-photo reading stores them in ×10³.
+- Custom investigation rows (.custom-row): the normal range gets the widest column, a whole row on phones.
+
 ## Rounds alerts
 - Rounds card: "Deranged" panel (derangedList in js/data.js, derangedHTML in js/app.js) + "Repeat X" chips; ⚠ in the patient jump list.
 - Positive HBsAg / HCV / HIV → diagnosis gets "(HBsAg+/HCV+/PLHA)" (diagnosisWithViral, kept in sync inside tagSpecs).
@@ -114,8 +119,8 @@
   The sets are in advTamil's known list, so "↻ from the English advice" finds their Tamil. Tamil written by Callus — dept to review.
 
 ## History of injury / illness
-- e-case sheet head: textarea data-bind="history" (c.history). The discharge summary H/O injury / illness box starts from it
-  unless the discharge draft already has its own text.
+- In Edit details (CaseForm, textarea name="history", in BASIC) — not on the e-case sheet page. The discharge summary H/O injury /
+  illness box starts from it unless the discharge draft already has its own text.
 
 ## OT notes builder (js/opnote.js, js/opnote-more.js; case page → Operative details)
 - Implant list: "From the OT list" (opnOtImplants(c.implants) via OPN_OT_WORDS) → usual for the fracture → others → Custom implant.

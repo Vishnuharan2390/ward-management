@@ -91,13 +91,14 @@ const DEFAULT_META = {
 };
 
 // ---- Investigations ------------------------------------------------------
-// Standard parameters from the unit's reference table. `scale` lets people
-// type counts the way they say them (WBC 8.4 → 8,400; PLT 2.4 → 2,40,000).
+// Standard parameters from the unit's reference table. WBC and PLT are in ×10³/µL, as the unit's CBC chart
+// writes them: WBC 11.7 (= 11,700), PLT 167 (= 1,67,000). `thou`: values are read and shown in thousands —
+// older entries still read right (11700 → 11.7; PLT in lakhs 2.4 → 240; "2.4 L" → 240; "167k" → 167).
 const LAB_GROUPS = [
   { k: 'cbc', label: 'CBC', params: [
     { k: 'hb', label: 'Hb', range: '10 – 17.5', unit: 'g/dL' },
-    { k: 'wbc', label: 'WBC', range: '4,000 – 11,000', unit: 'cells/µL', scale: 1000 },
-    { k: 'plt', label: 'PLT', range: '1,50,000 – 4,50,000', unit: 'cells/µL', scale: 100000 },
+    { k: 'wbc', label: 'WBC', range: '4 – 11', unit: '×10³/µL', scale: 1000, thou: true },
+    { k: 'plt', label: 'PLT', range: '150 – 450', unit: '×10³/µL', scale: 1000, thou: true, lakhBelow: 10 },
   ] },
   { k: 'rft', label: 'RFT', params: [
     { k: 'rbs', label: 'RBS', range: '70 – 140', unit: 'mg/dL' },
@@ -204,6 +205,14 @@ function parseNum(v, p = {}) {
   const m = String(v ?? '').trim().toLowerCase().replace(/,/g, '').match(/^[<>]?\s*(\d*\.?\d+)\s*(lakhs?|lacs?|l|k)?\b/);
   if (!m) return NaN;
   let n = parseFloat(m[1]);
+  if (p.thou) {
+    // in thousands (×10³/µL)
+    if (m[2] === 'k') return n;
+    if (m[2]) return n * 100; // lakhs
+    if (n >= 1000) return n / 1000; // a full count: 11700 → 11.7
+    if (p.lakhBelow && n < p.lakhBelow) return n * 100; // PLT typed in lakhs earlier: 2.4 → 240
+    return n;
+  }
   if (m[2] === 'k') n *= 1000;
   else if (m[2]) n *= 100000;
   else if (p.scale && n < 100) n *= p.scale;
@@ -240,7 +249,7 @@ function fmtVal(v, p) {
   let shown = raw;
   if (p.scale && /^\d*\.?\d+\s*(l|lakhs?|lacs?|k)?$/i.test(raw.replace(/,/g, ''))) {
     const n = parseNum(raw, p);
-    if (!isNaN(n)) shown = Math.round(n).toLocaleString('en-IN');
+    if (!isNaN(n)) shown = p.thou ? String(Math.round(n * 10) / 10) : Math.round(n).toLocaleString('en-IN');
   }
   return p.unit ? `${shown} ${p.unit}` : shown;
 }
@@ -597,7 +606,7 @@ const CHART_TEMPLATES = {
     ],
   },
 };
-const chartCol = (col) => ({ k: col.k, label: col.label, unit: col.unit || '', range: col.range || '', ...(col.scale ? { scale: col.scale } : {}), ...(col.text ? { text: true } : {}) });
+const chartCol = (col) => ({ k: col.k, label: col.label, unit: col.unit || '', range: col.range || '', ...(col.scale ? { scale: col.scale } : {}), ...(col.thou ? { thou: true, lakhBelow: col.lakhBelow } : {}), ...(col.text ? { text: true } : {}) });
 
 // A chart's rows, plus investigation sets that carry any of its columns
 // (so an RFT chart shows the RFTs entered under Investigations too).

@@ -138,7 +138,7 @@ const ReportOCR = (() => {
       if (lineHi && ref.hi && lineHi >= ref.hi * 8 && lineHi <= ref.hi * 12) { n /= 10; unsure = true; }
       else if ((n < lo || n > hi) && n / 10 >= lo && n / 10 <= hi) { n /= 10; unsure = true; }
     }
-    return n >= lo && n <= hi ? { v: String(n), unsure } : null;
+    return n >= lo && n <= hi ? { v: String(p.thou ? Math.round(n / 100) / 10 : n), unsure } : null; // WBC / PLT kept in ×10³
   }
 
   function parse(text) {

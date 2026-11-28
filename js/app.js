@@ -1572,6 +1572,7 @@ const App = (() => {
  <fieldset class="card" id="sec-plan"><legend>Diagnosis & plan</legend>
               <label class="span2">Diagnosis<textarea name="diagnosis" rows="2">${esc(c.diagnosis)}</textarea></label>
               <label class="span2">Plan (proposed surgery)<textarea name="plan" rows="2">${esc(c.plan)}</textarea></label>
+              <label class="span2">History of injury / illness <span class="muted small">— goes into the discharge summary</span><textarea name="history" rows="3">${esc(c.history || '')}</textarea></label>
               <label>Level<select name="level">${levelOpts(c.level)}</select><span class="hint" id="level-hint"></span></label>
               ${id ? '' : `<label class="span2">Comorbidities<input name="comorbid" value="${esc(c.comorbid)}"></label>`}
               <label>Mode<input name="mode" list="dl-mode" value="${esc(c.mode)}"></label>
@@ -1646,7 +1647,7 @@ const App = (() => {
 
         // Scheme is set from rounds / the OT list; treatment and written-by aren't asked here (the admission
         // deck still has them). None of the three is in this form, so saving leaves them as they are.
-        const BASIC = ['name', 'age', 'sex', 'ipNo', 'ward', 'doa', 'attender', 'phone', 'aadhar', 'address', 'diagnosis', 'plan', 'level', 'comorbid', 'implants', 'mode'];
+        const BASIC = ['name', 'age', 'sex', 'ipNo', 'ward', 'doa', 'attender', 'phone', 'aadhar', 'address', 'diagnosis', 'plan', 'history', 'level', 'comorbid', 'implants', 'mode'];
 
         // Images picked before the case exists are held here and saved with it.
         const pending = [];
@@ -1728,7 +1729,7 @@ const App = (() => {
     const f = flagOf(v, p);
     const shown = p.scale && hasText(v) ? fmtVal(v, { ...p, unit: '' }) : '';
     return `data-mark="${esc(FLAG_MARK[f].trim())}" class="v${f ? ' flag' : ''}"`
-      // the full count under shorthand (PLT 2.4 → 2,40,000), not when it would only add commas
+      // the value as read (PLT in lakhs 2.4 → 240 ×10³), not when it is the same number
       + ` title="${esc(hasText(v) ? fmtVal(v, p) : '')}" data-fv="${esc(shown.replace(/,/g, '') !== String(v ?? '').trim().replace(/,/g, '') ? shown : '')}"`;
   }
   function flowsheetHTML(c) {
@@ -1889,8 +1890,6 @@ const App = (() => {
               ${c.comorbid ? `<dt>Comorbid</dt><dd>${esc(c.comorbid)}</dd>` : ''}
               ${c.mode ? `<dt>Mode</dt><dd>${esc(c.mode)}</dd>` : ''}
             </dl>
-            <label class="case-hx">History of injury / illness <span class="muted small">— goes into the discharge summary</span>
-              <textarea data-bind="history" rows="${Math.max(3, String(c.history || '').split('\n').length + 1)}" placeholder="H/O RTA / fall … pain, swelling, inability to bear weight …">${esc(c.history || '')}</textarea></label>
             <div class="actions">
               <a class="btn" href="#/case/${id}/edit">Edit details</a>
               ${isActive(c) ? '<button class="btn primary" id="to-postop">Transfer to post-op ward</button>' : ''}
