@@ -1233,6 +1233,116 @@ const DC_SPINE_ADVICE = [
   ['BACK CARE TO PREVENT BED SORES', 'படுக்கைப் புண் வராமல் முதுகைச் சுத்தமாகவும் உலர்வாகவும் பராமரிக்கவும்.'],
 ];
 
+
+// ---- Detailed discharge advice by type (buttons on the discharge summary; [english, tamil]) ----
+// Written for Callus — the department should read the Tamil once before using it widely.
+const ADV_DVT = ['COME IMMEDIATELY IF CALF PAIN, LEG SWELLING, BREATHLESSNESS OR CHEST PAIN', 'கெண்டைக்கால் வலி, கால் வீக்கம், மூச்சுத்திணறல் அல்லது நெஞ்சு வலி இருந்தால் உடனே மருத்துவமனைக்கு வரவும்.'];
+const ADV_WOUND = ['COME IMMEDIATELY IF FEVER, WOUND REDNESS OR DISCHARGE FROM THE WOUND', 'காய்ச்சல், காயத்தில் சிவப்பு அல்லது காயத்திலிருந்து சீழ் / நீர் கசிவு இருந்தால் உடனே மருத்துவமனைக்கு வரவும்.'];
+const DC_ADVICE_SETS = {
+  upper: { label: 'Upper limb', lines: [
+    ['KEEP THE ARM ELEVATED ON A PILLOW / IN AN ARM SLING', 'கையைத் தலையணை மேல் அல்லது தொட்டில் கட்டில் (Arm sling) உயர்த்தி வைக்கவும்.'],
+    ['ACTIVE FINGER MOVEMENTS: MAKE A FIST AND OPEN 10 TIMES EVERY HOUR', 'ஒவ்வொரு மணி நேரமும் 10 முறை விரல்களை மடக்கி விரிக்கவும்.'],
+    ['SHOULDER AND ELBOW MOVEMENTS AS ADVISED TO PREVENT STIFFNESS', 'மூட்டு இறுக்கம் வராமல் இருக்க, அறிவுறுத்தியபடி தோள்பட்டை மற்றும் முழங்கை அசைவுப் பயிற்சிகளைச் செய்யவும்.'],
+    ['DO NOT LIFT WEIGHTS, PUSH OR PULL WITH THE OPERATED ARM FOR 6 WEEKS', 'அறுவை சிகிச்சை செய்த கையால் 6 வாரங்களுக்கு எடை தூக்கவோ, தள்ளவோ, இழுக்கவோ கூடாது.'],
+    ['DO NOT REMOVE THE SLAB / SPLINT; KEEP IT DRY', 'கொடுக்கப்பட்ட மாவுக்கட்டை (Slab) நீங்களாகப் பிரிக்க வேண்டாம்; ஈரமாக்க வேண்டாம்.'],
+    ['COME IMMEDIATELY IF THE FINGERS BECOME SWOLLEN, NUMB, BLUE / PALE OR CANNOT BE MOVED', 'விரல்கள் வீங்கினாலோ, மரத்துப் போனாலோ, நீலம் / வெளுப்பாக மாறினாலோ, அசைக்க முடியாவிட்டாலோ உடனே மருத்துவமனைக்கு வரவும்.'],
+    ['AVOID DRIVING A TWO-WHEELER UNTIL THE DOCTOR ALLOWS', 'மருத்துவர் அனுமதிக்கும் வரை இரு சக்கர வாகனம் ஓட்ட வேண்டாம்.'],
+  ] },
+  lower: { label: 'Lower limb', lines: [
+    ['NON-WEIGHT BEARING WALK WITH WALKER SUPPORT', 'வாக்கர் உதவியுடன், அடிபட்ட காலில் எடை போடாமல் நடக்கவும்.'],
+    ['DO NOT PUT WEIGHT ON THE LEG UNTIL THE DOCTOR ADVISES AFTER AN X-RAY', 'எக்ஸ்ரே பார்த்து மருத்துவர் சொல்லும் வரை காலில் எடை போட வேண்டாம்.'],
+    ['KEEP THE LEG ELEVATED ON 2 PILLOWS WHILE LYING', 'படுத்திருக்கும் போது காலை 2 தலையணைகள் மேல் உயர்த்தி வைக்கவும்.'],
+    ['ANKLE PUMP EXERCISES 10 TIMES EVERY HOUR', 'ஒவ்வொரு மணி நேரமும் 10 முறை கணுக்காலை மேலும் கீழும் அசைக்கவும் (Ankle pump).'],
+    ['STATIC QUADRICEPS EXERCISES 3 TIMES A DAY', 'தினமும் 3 முறை தொடைத் தசையை இறுக்கும் பயிற்சி (Static quadriceps) செய்யவும்.'],
+    ['KNEE AND HIP BENDING EXERCISES AS ADVISED', 'அறிவுறுத்தியபடி முழங்கால், இடுப்பு மடக்கும் பயிற்சிகளைச் செய்யவும்.'],
+    ['COME IMMEDIATELY IF THE TOES BECOME NUMB, BLUE OR CANNOT BE MOVED', 'கால் விரல்கள் மரத்துப் போனாலோ, நீலமாக மாறினாலோ, அசைக்க முடியாவிட்டாலோ உடனே மருத்துவமனைக்கு வரவும்.'],
+    ADV_DVT,
+    ['PREVENT FALLS: AVOID WET FLOORS, GO TO THE BATHROOM WITH SUPPORT', 'கீழே விழாமல் கவனமாக இருக்கவும்; ஈரமான தரையில் நடக்க வேண்டாம்; குளியலறைக்குத் துணையுடன் செல்லவும்.'],
+  ] },
+  spine: { label: 'Spine', lines: [
+    ['WEAR THE BRACE / COLLAR WHENEVER SITTING OR WALKING', 'அமரும் போதும் நடக்கும் போதும் கொடுக்கப்பட்ட பட்டையை (Brace / Collar) அணியவும்.'],
+    ['LOG ROLL WHILE TURNING IN BED; GET UP FROM THE SIDE', 'படுக்கையில் திரும்பும் போது உடலை ஒரே நேர்க்கோட்டில் வைத்துத் திரும்பவும்; பக்கவாட்டில் திரும்பி எழுந்திருக்கவும்.'],
+    ['AVOID FORWARD BENDING, LIFTING WEIGHTS AND TWISTING FOR 3 MONTHS', '3 மாதங்களுக்கு முன்னோக்கிக் குனிவது, எடை தூக்குவது, இடுப்பை முறுக்குவது கூடாது.'],
+    ['SIT ON A CHAIR, NOT ON THE FLOOR; USE A WESTERN TOILET', 'தரையில் அமராமல் நாற்காலியில் அமரவும்; வெஸ்டர்ன் கழிப்பறையைப் பயன்படுத்தவும்.'],
+    ['ACTIVE AND PASSIVE MOBILISATION OF ALL FOUR LIMBS', 'நான்கு கை கால்களையும் தானாகவும் பிறர் உதவியுடனும் அசைத்துப் பயிற்சி செய்யவும்.'],
+    ['INCENTIVE SPIROMETRY', 'ஸ்பைரோமீட்டர் கருவி மூலம் மூச்சுப் பயிற்சி செய்யவும்.'],
+    ['BACK CARE TO PREVENT BED SORES', 'படுக்கைப் புண் வராமல் முதுகைச் சுத்தமாகவும் உலர்வாகவும் பராமரிக்கவும்.'],
+    ['CHANGE POSITION EVERY 2 HOURS IF BEDRIDDEN', 'படுக்கையிலேயே இருந்தால் ஒவ்வொரு 2 மணி நேரத்திற்கும் ஒருமுறை நிலையை மாற்றவும்.'],
+    ['CATHETER CARE / BLADDER CARE AS TAUGHT', 'கற்றுக்கொடுத்தபடி சிறுநீர்க் குழாய் (Catheter) மற்றும் சிறுநீர்ப்பை பராமரிப்பைச் செய்யவும்.'],
+    ['COME IMMEDIATELY IF NEW WEAKNESS, NUMBNESS, LOSS OF BLADDER / BOWEL CONTROL OR WOUND DISCHARGE', 'கை கால்களில் புதிதாகப் பலவீனம், மரத்துப்போதல், சிறுநீர் / மலம் கட்டுப்பாடு இழப்பு அல்லது காயத்தில் கசிவு இருந்தால் உடனே மருத்துவமனைக்கு வரவும்.'],
+  ] },
+  pelvis: { label: 'Pelvis / acetabulum', lines: [
+    ['NON-WEIGHT BEARING ON THE AFFECTED SIDE WITH WALKER SUPPORT', 'வாக்கர் உதவியுடன், அடிபட்ட பக்கக் காலில் எடை போடாமல் நடக்கவும்.'],
+    ['SIT UP ONLY AS MUCH AS THE DOCTOR ALLOWS; REST IN BED OTHERWISE', 'மருத்துவர் அனுமதித்த அளவு மட்டுமே எழுந்து அமரவும்; மற்ற நேரங்களில் படுக்கையில் ஓய்வு எடுக்கவும்.'],
+    ['STATIC QUADRICEPS, ANKLE PUMP AND ACTIVE TOE MOVEMENTS', 'தொடைத் தசை இறுக்கும் பயிற்சி, கணுக்கால் அசைவுப் பயிற்சி மற்றும் கால் விரல் அசைவுப் பயிற்சிகளைச் செய்யவும்.'],
+    ['AVOID SQUATTING AND CROSS-LEGGED SITTING FOR 3 MONTHS', '3 மாதங்களுக்குக் குத்துக்கால் இட்டு அமர்வதையும் சம்மணம் போட்டு அமர்வதையும் தவிர்க்கவும்.'],
+    ['INCENTIVE SPIROMETRY', 'ஸ்பைரோமீட்டர் கருவி மூலம் மூச்சுப் பயிற்சி செய்யவும்.'],
+    ['BACK CARE TO PREVENT BED SORES', 'படுக்கைப் புண் வராமல் முதுகைச் சுத்தமாகவும் உலர்வாகவும் பராமரிக்கவும்.'],
+    ['COME IMMEDIATELY IF DIFFICULTY PASSING URINE OR BLOOD IN THE URINE', 'சிறுநீர் கழிப்பதில் சிரமம் அல்லது சிறுநீரில் இரத்தம் இருந்தால் உடனே மருத்துவமனைக்கு வரவும்.'],
+    ADV_DVT,
+  ] },
+  arthroplasty: { label: 'Arthroplasty', lines: [
+    ['FULL WEIGHT BEARING WALK WITH WALKER SUPPORT', 'வாக்கர் உதவியுடன் முழு எடை போட்டு நடக்கவும்.'],
+    ['HIP PRECAUTIONS: AVOID SQUATTING, CROSS-LEGGED SITTING AND LOW CHAIRS', 'குத்துக்கால் இட்டு அமர்வது, சம்மணம் போட்டு அமர்வது, தாழ்வான நாற்காலியில் அமர்வது ஆகியவற்றைத் தவிர்க்கவும்.'],
+    ['HIP: DO NOT CROSS THE LEGS; KEEP A PILLOW BETWEEN THE LEGS WHILE LYING', 'இடுப்பு: கால்களைக் குறுக்காக வைக்க வேண்டாம்; படுக்கும் போது இரு கால்களுக்கும் இடையே தலையணை வைக்கவும்.'],
+    ['KNEE: BEND AND STRAIGHTEN THE KNEE AS TAUGHT; AIM FOR 90 DEGREES BY 2 WEEKS', 'முழங்கால்: கற்றுக்கொடுத்தபடி முழங்காலை மடக்கி நீட்டவும்; 2 வாரங்களில் 90 டிகிரி மடக்குவதே இலக்கு.'],
+    ['STATIC QUADRICEPS, ANKLE PUMP AND ACTIVE TOE MOVEMENTS', 'தொடைத் தசை இறுக்கும் பயிற்சி, கணுக்கால் அசைவுப் பயிற்சி மற்றும் கால் விரல் அசைவுப் பயிற்சிகளைச் செய்யவும்.'],
+    ['USE A RAISED WESTERN TOILET AND A HIGH CHAIR WITH ARMRESTS', 'உயரமான வெஸ்டர்ன் கழிப்பறையையும், கைப்பிடியுள்ள உயரமான நாற்காலியையும் பயன்படுத்தவும்.'],
+    ['CONTINUE THE BLOOD THINNER AS PRESCRIBED', 'பரிந்துரைத்தபடி இரத்தம் உறையாமல் தடுக்கும் மருந்தைத் தொடர்ந்து எடுக்கவும்.'],
+    ['TELL ANY DOCTOR / DENTIST ABOUT THE JOINT REPLACEMENT BEFORE ANY PROCEDURE', 'பல் சிகிச்சை உட்பட எந்த சிகிச்சைக்கும் முன், செயற்கை மூட்டு பொருத்தியிருப்பதை மருத்துவரிடம் தெரிவிக்கவும்.'],
+    ['COME IMMEDIATELY IF FEVER, WOUND DISCHARGE, SUDDEN PAIN, LEG SHORTENING OR INABILITY TO WALK', 'காய்ச்சல், காயத்தில் கசிவு, திடீர் வலி, கால் சுருங்குதல் அல்லது நடக்க இயலாமை இருந்தால் உடனே மருத்துவமனைக்கு வரவும்.'],
+    ADV_DVT,
+  ] },
+  arthroscopy: { label: 'Arthroscopy', lines: [
+    ['WEAR THE KNEE BRACE / SHOULDER IMMOBILISER AS ADVISED', 'அறிவுறுத்தியபடி முழங்கால் பட்டை / தோள்பட்டை கட்டு (Brace) அணியவும்.'],
+    ['ICE PACKS FOR 15-20 MINUTES, 3-4 TIMES A DAY (WRAPPED IN A CLOTH)', 'தினமும் 3–4 முறை, 15–20 நிமிடம் ஐஸ் ஒத்தடம் கொடுக்கவும் (தோலில் நேரடியாக வைக்காமல் துணியில் சுற்றி).'],
+    ['WEIGHT BEARING AS ADVISED WITH WALKER / CRUTCHES', 'அறிவுறுத்தியபடி வாக்கர் / ஊன்றுகோல் உதவியுடன் எடை போட்டு நடக்கவும்.'],
+    ['STATIC QUADRICEPS, ANKLE PUMP AND ACTIVE TOE MOVEMENTS', 'தொடைத் தசை இறுக்கும் பயிற்சி, கணுக்கால் அசைவுப் பயிற்சி மற்றும் கால் விரல் அசைவுப் பயிற்சிகளைச் செய்யவும்.'],
+    ['PHYSIOTHERAPY AS PER THE REHABILITATION PROTOCOL; DO NOT MISS SESSIONS', 'மறுவாழ்வுத் திட்டப்படி இயன்முறை சிகிச்சையை (Physiotherapy) தவறாமல் செய்யவும்.'],
+    ['NO SPORTS, RUNNING, SQUATTING OR TWISTING UNTIL CLEARED (USUALLY 6-9 MONTHS AFTER LIGAMENT RECONSTRUCTION)', 'மருத்துவர் அனுமதிக்கும் வரை (தசைநார் சீரமைப்புக்குப் பின் பொதுவாக 6–9 மாதங்கள்) விளையாட்டு, ஓட்டம், குத்துக்கால் இட்டு அமர்வது, முறுக்குவது கூடாது.'],
+    ['COME IMMEDIATELY IF FEVER, INCREASING JOINT SWELLING / PAIN OR WOUND DISCHARGE', 'காய்ச்சல், அதிகரிக்கும் மூட்டு வீக்கம் / வலி அல்லது காயத்தில் கசிவு இருந்தால் உடனே மருத்துவமனைக்கு வரவும்.'],
+    ADV_DVT,
+  ] },
+  paeds: { label: 'Paediatric', lines: [
+    ['KEEP THE CAST CLEAN AND DRY; DO NOT PUT ANYTHING INSIDE IT', 'மாவுக்கட்டைச் சுத்தமாகவும் ஈரமில்லாமலும் வைக்கவும்; அதனுள் எதையும் நுழைக்க வேண்டாம்.'],
+    ["KEEP THE CHILD'S LIMB ELEVATED ON A PILLOW", 'குழந்தையின் கை / காலைத் தலையணை மேல் உயர்த்தி வைக்கவும்.'],
+    ['CHECK THE FINGERS / TOES DAILY: COME IMMEDIATELY IF SWOLLEN, BLUE, COLD OR IF THE CHILD CRIES CONTINUOUSLY WITH PAIN', 'தினமும் விரல்களைப் பார்க்கவும்; வீக்கம், நீல நிறம், குளிர்ச்சி இருந்தாலோ குழந்தை வலியால் தொடர்ந்து அழுதாலோ உடனே மருத்துவமனைக்கு வரவும்.'],
+    ['COME FOR CAST CHANGE / SERIAL CASTING ON THE GIVEN DATE', 'குறிப்பிட்ட தேதியில் மாவுக்கட்டு மாற்ற (Serial casting) தவறாமல் வரவும்.'],
+    ['WEAR THE BRACE FOR THE ADVISED HOURS (CTEV: FULL TIME FOR 3 MONTHS, THEN AT NIGHT TILL 4 YEARS)', 'பரிந்துரைத்த நேரம் பிரேஸ் அணிவிக்கவும் (CTEV-க்கு: முதல் 3 மாதம் முழு நேரம், பின்னர் 4 வயது வரை இரவில்).'],
+    ['DAILY STRETCHING EXERCISES AS TAUGHT TO THE PARENTS', 'பெற்றோருக்குக் கற்றுக்கொடுத்தபடி தினமும் நீட்டிப் பயிற்சிகளைச் (Stretching) செய்விக்கவும்.'],
+    ['REGULAR FOLLOW-UP TILL GROWTH IS COMPLETE TO WATCH FOR RECURRENCE / LIMB LENGTH DIFFERENCE', 'குறைபாடு மீண்டும் வருகிறதா, கை / கால் நீள வேறுபாடு உள்ளதா எனப் பார்க்க, வளர்ச்சி முடியும் வரை தொடர்ந்து பரிசோதனைக்கு வரவும்.'],
+    ['COME IMMEDIATELY IF FEVER, FOUL SMELL OR DISCHARGE FROM THE CAST', 'காய்ச்சல், மாவுக்கட்டிலிருந்து துர்நாற்றம் அல்லது கசிவு இருந்தால் உடனே மருத்துவமனைக்கு வரவும்.'],
+  ] },
+  tumour: { label: 'Tumour', lines: [
+    ['COLLECT THE HISTOPATHOLOGY (HPE) REPORT AND BRING IT ON THE REVIEW DATE', 'திசு பரிசோதனை (HPE) முடிவைப் பெற்று, மறு பரிசோதனை நாளில் கொண்டு வரவும்.'],
+    ['FURTHER TREATMENT (CHEMOTHERAPY / RADIOTHERAPY) AS PER THE HPE REPORT IN THE ONCOLOGY OPD', 'HPE முடிவைப் பொறுத்து, மேல் சிகிச்சைக்கு (கீமோதெரபி / கதிர்வீச்சு) புற்றுநோய் சிகிச்சைப் பிரிவு OPD-க்குச் செல்லவும்.'],
+    ['NO WEIGHT BEARING / LIFTING WITH THE OPERATED LIMB UNTIL ADVISED (RISK OF FRACTURE)', 'எலும்பு உடையும் அபாயம் உள்ளதால், மருத்துவர் சொல்லும் வரை அறுவை சிகிச்சை செய்த கை / காலில் எடை போடவோ, தூக்கவோ கூடாது.'],
+    ['GENTLE EXERCISES AS TAUGHT TO PREVENT STIFFNESS', 'மூட்டு இறுக்கம் வராமல் கற்றுக்கொடுத்த பயிற்சிகளைச் செய்யவும்.'],
+    ['IF A MEGAPROSTHESIS WAS USED, FOLLOW THE JOINT REPLACEMENT PRECAUTIONS', 'செயற்கை மூட்டு பொருத்தியிருந்தால், மூட்டு மாற்று சிகிச்சைக்கான முன்னெச்சரிக்கைகளைப் பின்பற்றவும்.'],
+    ['FOLLOW-UP WITH X-RAY (AND CHEST X-RAY / CT AS ADVISED) EVERY 3 MONTHS FOR 2 YEARS', '2 ஆண்டுகளுக்கு, ஒவ்வொரு 3 மாதமும் எக்ஸ்ரே (தேவைப்பட்டால் நெஞ்சு எக்ஸ்ரே / CT) உடன் தொடர் பரிசோதனைக்கு வரவும்.'],
+    ['COME IMMEDIATELY IF A NEW SWELLING / LUMP, INCREASING PAIN, FEVER OR WOUND DISCHARGE', 'புதிய வீக்கம் / கட்டி, அதிகரிக்கும் வலி, காய்ச்சல் அல்லது காயத்தில் கசிவு இருந்தால் உடனே மருத்துவமனைக்கு வரவும்.'],
+  ] },
+};
+// Which sets fit this case (highlighted on the discharge page).
+function dcAdviceKinds(c, d = {}) {
+  const dx = String(c?.diagnosis || '').toUpperCase();
+  const proc = String(`${d.procedure || ''} ${c?.procedureDone || ''} ${c?.plan || ''}`).toUpperCase();
+  const all = `${dx} ${proc}`;
+  const out = new Set();
+  if (/TUMOU?R|\bGCT\b|GIANT CELL|SARCOMA|CHONDROMA|EXOSTOSIS|BONE CYST|METASTA|MYELOMA|OSTEOID|EWING|NEOPLASM|LYTIC LESION|CURETTAGE|WIDE (LOCAL )?EXCISION|MEGAPROSTHESIS/.test(all)) out.add('tumour');
+  if (SPECIALTIES.arthroscopy.re.test(all)) out.add('arthroscopy');
+  if (SPECIALTIES.arthroplasty.re.test(proc)) out.add('arthroplasty');
+  const age = parseFloat(String(c?.age ?? ''));
+  if ((age < 15) || SPECIALTIES.paediatrics.re.test(all) || /TENOTOMY|PMSTR|QUADRICEPS ?PLASTY|CONTRACTURE RELEASE/.test(all)) out.add('paeds');
+  dcRegions(c || {}, d).forEach((r) => {
+    if (r.part === 'spine') out.add('spine');
+    else if (r.part === 'pelvis') out.add('pelvis');
+    else if (r.limb === 'UPPER LIMB') out.add('upper');
+    else if (r.limb === 'LOWER LIMB' && !out.has('arthroplasty') && !out.has('arthroscopy')) out.add('lower');
+  });
+  return [...out];
+}
+
 // ---- Discharge: continue comorbidity drugs + review at the right OPD ---------------------------
 // k: COMORBIDITIES key; text: how it's written in free text; drugs: names that belong to it;
 // generic: the line used when no drug is listed; dept: OPD for review.
@@ -1309,7 +1419,7 @@ const advKey = (s) => String(s || '').toUpperCase().replace(/^[\s*•\-–·\d.)
 function advTamil(en, c = {}, d = {}) {
   const k = advKey(en);
   if (!k) return '';
-  const known = [...ADVICE_PHRASES, ...DC_SPINE_ADVICE, ...Object.values(DC_MOB), ...DC_COMORB.map((x) => x.generic),
+  const known = [...ADVICE_PHRASES, ...DC_SPINE_ADVICE, ...Object.values(DC_ADVICE_SETS).flatMap((x) => x.lines), ...Object.values(DC_MOB), ...DC_COMORB.map((x) => x.generic),
     ...dcUsualAdvice(c, d), ...Object.entries(DC_SPLINTS).map(([s, ta]) => [`CONTINUE ${s}`, ta])];
   const hit = known.find(([e]) => advKey(e) === k);
   if (hit) return hit[1];

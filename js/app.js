@@ -4014,7 +4014,7 @@ const App = (() => {
             <fieldset><legend>Discharge advice</legend>
               <div class="span2 dc-adv-btns">
                 <button type="button" class="btn small primary" data-adv="usual">✦ Usual advice</button>
-                <button type="button" class="chip${sp ? ' suggest' : ''}" data-adv="spine">+ Spine / pelvis advice${sp ? ' (suggested)' : ''}</button>
+                ${(() => { const sug = dcAdviceKinds(c, d); return Object.entries(DC_ADVICE_SETS).map(([k, s]) => `<button type="button" class="chip${sug.includes(k) ? ' suggest' : ''}" data-adv-set="${k}">+ ${esc(s.label)} advice${sug.includes(k) ? ' ✦' : ''}</button>`).join(''); })()}
                 ${dcComorbidities(c, d).length ? '<button type="button" class="chip suggest" data-adv="comorb">+ Comorbidity advice</button>' : ''}
               </div>
               <div class="span2 chips">${ADVICE_PHRASES.map(([en], i) => `<button type="button" class="chip" data-phrase="${i}">+ ${esc(en)}</button>`).join('')}</div>
@@ -4134,6 +4134,13 @@ const App = (() => {
           if (items.length && !covered) setTimeout(comorbPopup, 300);
         }
         f.addEventListener('click', (e) => {
+          const set = e.target.closest('[data-adv-set]');
+          if (set) {
+            const s = DC_ADVICE_SETS[set.dataset.advSet];
+            s.lines.forEach(([en, ta]) => { addLine('advice', en); addLine('adviceTa', ta); });
+            toast(`${s.label} advice added — remove any line that doesn't fit this patient`, 3500);
+            return;
+          }
           const adv = e.target.closest('[data-adv]');
           if (adv && adv.dataset.adv === 'comorb') return comorbPopup();
           if (adv) {

@@ -107,6 +107,11 @@
 - js/voice.js (browser speech recognition, en-IN). Switched on only in the discharge summary: Voice.attach(#dc-form, { inputs: true })
   in Discharge().mount. 🎤 bottom-right of big boxes; inside one-line / short boxes left of the clear × (.mic-in).
 
+## Detailed discharge advice (discharge summary → Discharge advice)
+- DC_ADVICE_SETS in js/data.js: upper, lower, spine, pelvis, arthroplasty, arthroscopy, paeds, tumour — [english, tamil] lines
+  (ADV_DVT / ADV_WOUND shared). Buttons "+ X advice" (data-adv-set); dcAdviceKinds(c, d) marks the fitting ones ✦ (suggest).
+  The sets are in advTamil's known list, so "↻ from the English advice" finds their Tamil. Tamil written by Callus — dept to review.
+
 ## History of injury / illness
 - e-case sheet head: textarea data-bind="history" (c.history). The discharge summary H/O injury / illness box starts from it
   unless the discharge draft already has its own text.
