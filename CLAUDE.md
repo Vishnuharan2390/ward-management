@@ -121,7 +121,8 @@
   The sets are in advTamil's known list, so "↻ from the English advice" finds their Tamil. Tamil written by Callus — dept to review.
 
 ## Operative notes Word file (discharge page → Discharge files → "4 · Operative notes (Word)")
-- opNotesDocx in js/app.js fills assets/templates/operative-notes.docx (the unit's DISCHARGE SUMMARY ANNEXURE) with JSZip: only the name
+- opNotesDocx in js/app.js fills assets/templates/operative-notes.docx (the unit's DISCHARGE SUMMARY ANNEXURE) with JSZip: the unit
+  ("UNIT…I…." → Store.meta.unitId), the name
   (the "RAJA" run), DIAGNOSIS IN DETAIL, PROCEDURE IN DETAIL (from the discharge form) and OPERATIVE NOTES (c.opNotes, one paragraph per line)
   change; the template's sample paragraphs are found by their text. File OPERATIVE_NOTES_<NAME>.docx.
 

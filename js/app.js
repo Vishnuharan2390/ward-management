@@ -3726,7 +3726,7 @@ const App = (() => {
 
   // ---- Operative notes as a Word file: the unit's own "DISCHARGE SUMMARY ANNEXURE" (assets/templates/operative-notes.docx),
   // untouched except the patient's name, DIAGNOSIS IN DETAIL, PROCEDURE IN DETAIL and OPERATIVE NOTES.
-  async function opNotesDocx({ name, diagnosis, procedure, notes }) {
+  async function opNotesDocx({ name, diagnosis, procedure, notes, unit }) {
     const buf = await (await fetch('assets/templates/operative-notes.docx')).arrayBuffer();
     const z = await window.JSZip.loadAsync(buf);
     let x = await z.file('word/document.xml').async('string');
@@ -3741,6 +3741,7 @@ const App = (() => {
     swap(at('UNDER SAP, UNDER SA'), at('AK SLAB APPLIED.'), paras(notes));
     swap(at('>IMPLANT EXIT<'), at('>IMPLANT EXIT<'), paras(procedure));
     swap(at('1 YEAR OLD OPERATED BOTH BONE LEG'), at('1 YEAR OLD OPERATED BOTH BONE LEG'), paras(diagnosis));
+    if (unit) x = x.replace('UNIT…I….WARD', `UNIT…${xe(unit)}….WARD`); // the unit on the consultant line
     x = x.replace('<w:t>RAJA</w:t>', `<w:t xml:space="preserve">${xe(String(name || '').toUpperCase())}</w:t>`);
     z.file('word/document.xml', x);
     const blob = await z.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
@@ -4361,7 +4362,7 @@ const App = (() => {
           const notes = cc.opNotes || d.opNotes;
           if (!String(notes || '').trim()) return toast('No operative notes yet — write them under Operative details on the case page', 4500);
           try {
-            offerFile(await opNotesDocx({ name: cc.name, diagnosis: d.diagnosis || cc.diagnosis, procedure: d.procedure || cc.procedureDone || cc.plan, notes }));
+            offerFile(await opNotesDocx({ name: cc.name, diagnosis: d.diagnosis || cc.diagnosis, procedure: d.procedure || cc.procedureDone || cc.plan, notes, unit: Store.meta.unitId }));
           } catch (err) { toast('Couldn\'t make the Word file: ' + err.message, 5000); }
         };
         $('#out-ppt', el).onclick = async (e) => {
