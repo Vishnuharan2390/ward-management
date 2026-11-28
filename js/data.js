@@ -348,7 +348,7 @@ function roundSuggestions(c) {
   for (const [key] of COMORBIDITIES) if (c.comorb?.[key]?.on) add(`${COMORB_OPINION[key]} OPINION`, `known ${key}`);
   // leave out what is already asked for / already done
   const have = new Set([
-    ...listOf(c.opinions).map((o) => `${String(o.dept || '').toUpperCase()} OPINION`),
+    ...listOf(c.opinions).map(opLine),
     ...listOf(c.tasks).map((t) => String(t.text || '').toUpperCase()),
   ]);
   return [...out].filter(([line]) => !have.has(line)).map(([line, why]) => ({ line, why }));
@@ -362,7 +362,8 @@ function invTodoText(c) {
   return c.invTodo || '';
 }
 // 2. Opinion / to-do: pending opinions ("CARDIOLOGY OPINION") and open pending works, one per line.
-const opLine = (o) => `${String(o.dept || '').toUpperCase()} OPINION`;
+// the line as it was typed (o.line); older opinions without one read "DEPT OPINION"
+const opLine = (o) => String(o.line || '').toUpperCase() || `${String(o.dept || '').toUpperCase()} OPINION`;
 const taskLine = (t) => String(t.text || '').toUpperCase();
 function opTodoText(c) {
   return [...listOf(c.opinions).filter((o) => !hasText(o.note)).map(opLine), ...listOf(c.tasks).filter((t) => !t.done).map(taskLine)].join('\n');
@@ -385,7 +386,7 @@ function opTodoChanges(c, text, who) {
     const isOp = /\b(OPINION|OPN|REFERRAL)\b/.test(line) || depts.some((d) => line.startsWith(d));
     if (isOp) {
       const dept = line.replace(/\b(OPINION|OPN|REFERRAL)\b\.?/g, ' ').replace(/^[\s:\-–]+|[\s:\-–]+$/g, '').replace(/\s+/g, ' ') || line;
-      ch['opinions.' + id] = { dept, note: '', at: now };
+      ch['opinions.' + id] = { dept, line, note: '', at: now };
     } else {
       ch['tasks.' + id] = { text: line, to: '', done: false, by: who, at: now };
     }
@@ -502,7 +503,7 @@ function viewOfRole(role) {
 // ones, by name only), and the to-do list. Deranged values themselves are not listed.
 function notebookTodo(c) {
   const out = [];
-  for (const o of listOf(c.opinions)) if (!hasText(o.note)) out.push({ kind: 'inv', text: `${String(o.dept).toUpperCase()} OPINION` });
+  for (const o of listOf(c.opinions)) if (!hasText(o.note)) out.push({ kind: 'inv', text: opLine(o) });
   const rep = [...new Set(abnormalList(c).map((x) => x.label))];
   if (rep.length) out.push({ kind: 'flag', text: 'REPEAT ' + rep.join(', ').toUpperCase() });
   for (const t of listOf(c.tasks)) if (!t.done) out.push({ kind: 'task', text: t.text + (t.to ? ` → ${t.to}` : '') });

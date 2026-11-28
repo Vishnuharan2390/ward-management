@@ -863,6 +863,10 @@ const App = (() => {
         <div class="rd-dx">${esc(c.diagnosis)}</div>${bedsoreLine(c)}${c.comorbid ? `<div class="rd-cm">K/C/O ${esc(c.comorbid)}</div>` : ''}${post ? (c.procedureDone || c.plan ? `<div class="rd-plan">✓ ${esc(c.procedureDone || c.plan)}</div>` : '') : `${c.plan ? `<div class="rd-plan">▸ ${esc(c.plan)}</div>` : ''}${doneHTML(c)}`}
         ${dueHTML(c)}
         ${derangedHTML(c)}
+        <details class="rd-orders" data-keep="ord-${c.id}"${hasText(c.orders) ? ' open' : ''}>
+          <summary>Chief / Assistant orders${hasText(c.orders) ? ` <span class="pill">${String(c.orders).split('\n').filter((l) => l.trim()).length}</span>` : ''}</summary>
+          <textarea data-nb="orders" rows="${Math.max(2, lines(c.orders || ''))}" placeholder="Orders given by the Chief / Assistant Professor on rounds">${esc(c.orders || '')}</textarea>
+        </details>
         ${reviewHTML(c)}
         <div class="rd-sec"><div class="rd-lab">Investigation</div>
           <textarea data-nb="inv" rows="${lines(invTodoText(c))}">${esc(invTodoText(c))}</textarea>
@@ -951,12 +955,19 @@ const App = (() => {
   const rvOpen = new Set(); // forms left open across redraws: `${caseId}|${key}`
   function reviewHTML(c) {
     const items = earlierTodos(c);
-    if (!items.length) return '';
-    return `<details class="rd-review" data-keep="rv-${c.id}" open>
-        <summary>From earlier rounds <span class="pill">${items.length}</span></summary>
+    return `<details class="rd-review" data-keep="rv-${c.id}"${items.length ? ' open' : ''}>
+        <summary>From earlier rounds ${items.length ? `<span class="pill">${items.length}</span>` : '<span class="muted small">nothing pending</span>'}</summary>
         ${reviewRows(c, items)}
+        ${oralHTML()}
       </details>`;
   }
+  // "Work done" typed by hand: something told orally and done, never written in the app
+  const oralHTML = () => `<div class="rv-oral">
+      <textarea data-rv-oral-text rows="2" placeholder="Work done (told orally, not in the list) — e.g. DRESSING DONE, FOLEY'S REMOVED"></textarea>
+      <button type="button" class="btn small primary" data-rv-oral>Add work done</button></div>`;
+  // Work done today, for the ward page's To do's (dark green)
+  const doneToday = (c) => listOf(c.doneLog).filter((d) => (d.at || 0) >= dayStart()).sort((a, b) => (a.at || 0) - (b.at || 0));
+  const doneTodayHTML = (c) => { const d = doneToday(c); return d.length ? `<ul class="nb-workdone">${d.map((x) => `<li>✓ ${esc(x.text)}</li>`).join('')}</ul>` : ''; };
   function reviewRows(c, items) {
     const when = (at) => {
       if (!at) return '<span class="muted small">earlier</span>';
@@ -981,6 +992,21 @@ const App = (() => {
   }
   // Rounds and the to-do page share these: open a result form / save it / mark done; pictures.
   function reviewClick(e) {
+    const oral = e.target.closest('[data-rv-oral]');
+    if (oral) {
+      const cid = oral.closest('[data-nbcase]').dataset.nbcase;
+      const box = $('[data-rv-oral-text]', oral.closest('.rv-oral'));
+      const lines = box.value.split('\n').map((l) => l.trim().toUpperCase()).filter(Boolean);
+      if (!lines.length) { toast('Type the work done first', 2500); return true; }
+      const now = Date.now();
+      const ch = {};
+      lines.forEach((t, i) => { ch[`doneLog.${uid()}`] = { text: t, at: now + i, by: Store.who(), oral: true }; });
+      box.value = '';
+      Store.patch('cases', cid, ch);
+      lines.forEach((t) => logUpdate(cid, `${t} — done`));
+      toast('✓ Work done added', 2500);
+      return true;
+    }
     const rv = e.target.closest('[data-rv-open],[data-rv-save],[data-rv-done],[data-rv-seen]');
     if (!rv) return false;
     const item = rv.closest('[data-rv-key]');
@@ -1067,6 +1093,7 @@ const App = (() => {
       ch.invAsked = Object.fromEntries(Object.entries(c.invAsked || {}).filter(([l]) => l !== key));
     }
     rvOpen.delete(`${caseId}|${key}`);
+    ch[`doneLog.${uid()}`] = { text: said, at: now, by: who }; // shown in dark green in the ward's To do's today
     Store.patch('cases', caseId, ch);
     logUpdate(caseId, said);
     toast(kind === 'task' || kind === 'pac' ? 'Done ✓' : kind === 'op' ? 'Orders saved to the opinion' : 'Saved to the investigations', 2500);
@@ -1132,6 +1159,7 @@ const App = (() => {
               <td class="nb-todo-cell">
                 <label class="nb-lab">Investigation<textarea data-nb="inv" rows="${lines(invTodoText(c))}">${esc(invTodoText(c))}</textarea></label>
                 <label class="nb-lab">Opinion / To-do<textarea data-nb="op" rows="${lines(opTodoText(c))}">${esc(opTodoText(c))}</textarea></label>
+                ${doneTodayHTML(c)}
               </td>
               <td class="nb-as-cell">
                 ${post ? '' : `<label class="nb-lab">Assessment<select data-nb="work.anaes"><option value="">—</option>${opts(PAC_OPTIONS, c.work?.anaes || '')}</select></label>`}
@@ -1538,6 +1566,7 @@ const App = (() => {
               <label>Date of admission<input type="date" name="doa" value="${esc(c.doa)}"></label>
               <label>Attender<input name="attender" value="${esc(c.attender)}"></label>
               <label>Phone<input name="phone" type="tel" inputmode="tel" value="${esc(c.phone)}"></label>
+              <label>Aadhaar number<input name="aadhar" inputmode="numeric" maxlength="14" placeholder="1234 5678 9012" value="${esc(c.aadhar)}"></label>
               <label>Address<input name="address" value="${esc(c.address)}"></label>
             </fieldset>
  <fieldset class="card" id="sec-plan"><legend>Diagnosis & plan</legend>
@@ -1617,7 +1646,7 @@ const App = (() => {
 
         // Scheme is set from rounds / the OT list; treatment and written-by aren't asked here (the admission
         // deck still has them). None of the three is in this form, so saving leaves them as they are.
-        const BASIC = ['name', 'age', 'sex', 'ipNo', 'ward', 'doa', 'attender', 'phone', 'address', 'diagnosis', 'plan', 'level', 'comorbid', 'implants', 'mode'];
+        const BASIC = ['name', 'age', 'sex', 'ipNo', 'ward', 'doa', 'attender', 'phone', 'aadhar', 'address', 'diagnosis', 'plan', 'level', 'comorbid', 'implants', 'mode'];
 
         // Images picked before the case exists are held here and saved with it.
         const pending = [];

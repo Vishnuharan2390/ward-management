@@ -74,6 +74,14 @@
 - Rounds card: "Deranged" panel (derangedList in js/data.js, derangedHTML in js/app.js) + "Repeat X" chips; ⚠ in the patient jump list.
 - Positive HBsAg / HCV / HIV → diagnosis gets "(HBsAg+/HCV+/PLHA)" (diagnosisWithViral, kept in sync inside tagSpecs).
 
+## Rounds: orders, work done, opinion lines
+- Rounds card: "Chief / Assistant orders" fold-away box (details.rd-orders, textarea data-nb="orders" → c.orders; open when it has text).
+- "From earlier rounds" (reviewHTML) always shows, with a "Work done" box (oralHTML, data-rv-oral → c.doneLog entries, oral:true).
+  Every reviewSave also writes c.doneLog.<id> = {text, at, by}. The ward notebook's To do's cell lists today's doneLog in dark green
+  (doneTodayHTML, .nb-workdone).
+- Opinion / To-do box: opinions keep the line as typed (o.line; opLine falls back to "DEPT OPINION" for old ones) — no "OPINION" added.
+- Case form: Aadhaar number (c.aadhar, in BASIC).
+
 ## Routine ESR / qCRP and FBS / PPBS (rounds "due today" panel)
 - monitorDue(c, unitId) in js/data.js; dueHTML / dueSave in js/app.js (blue panel above "Deranged" on the rounds card).
 - Wound cases (isWoundCase = CHART_TEMPLATES.inflam.match on comorbid/diagnosis/plan/procedure, or an ESR chart): ESR / qCRP weekly on
