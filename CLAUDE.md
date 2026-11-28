@@ -73,6 +73,8 @@
 ## CBC units
 - WBC and PLT are ×10³/µL (LAB_GROUPS: thou: true, ranges 4 – 11 and 150 – 450): typed 11.7 / 167. parseNum with p.thou reads older
   entries too (11700 → 11.7; PLT < 10 = lakhs, 2.4 → 240; "2.4 L" → 240; "45k" → 45). Lab-photo reading stores them in ×10³.
+- Coagulation profile (LAB_GROUPS coag, optional): PT (11 – 16 sec), INR (0.8 – 1.2), APTT (25 – 40 sec). A "COAGULATION PROFILE" /
+  PT / INR / APTT line on rounds asks for these three (INV_PARAMS); deranged → "Repeat COAGULATION PROFILE"; lab-photo reading knows them.
 - Custom investigation rows (.custom-row): the normal range gets the widest column, a whole row on phones.
 
 ## Rounds alerts

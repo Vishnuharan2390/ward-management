@@ -119,6 +119,11 @@ const LAB_GROUPS = [
     { k: 'esr', label: 'ESR', range: '0 – 20', unit: 'mm/hr' },
     { k: 'crp', label: 'qCRP', range: '< 5', unit: 'mg/L' },
   ] },
+  { k: 'coag', label: 'Coag', long: 'Coagulation profile', optional: true, params: [
+    { k: 'pt', label: 'PT', range: '11 – 16', unit: 'sec' },
+    { k: 'inr', label: 'INR', range: '0.8 – 1.2', unit: '' },
+    { k: 'aptt', label: 'APTT', range: '25 – 40', unit: 'sec' },
+  ] },
   { k: 'vm', label: 'VM', long: 'Viral markers', params: [
     { k: 'hbsag', label: 'HBsAg', range: 'Negative', options: ['Negative', 'Positive'] },
     { k: 'hcv', label: 'HCV', range: 'Negative', options: ['Negative', 'Positive'] },
@@ -426,6 +431,7 @@ const INV_PARAMS = [
   [/\bESR\b.*\bCRP\b|\bCRP\b.*\bESR\b/, ['esr', 'crp']],
   [/\bESR\b/, ['esr']],
   [/\bQ?CRP\b/, ['crp']],
+  [/COAG|\bPT\b|\bINR\b|\bA\s?PTT\b/, ['pt', 'inr', 'aptt']],
   [/\bVM\b|VIRAL MARKER|HBSAG|\bHCV\b/, ['hbsag', 'hcv']],
   [/\bVCTC\b|\bHIV\b|\bICTC\b/, ['hiv']],
 ];
@@ -551,7 +557,7 @@ function derangedList(c) {
   };
   for (const g of LAB_GROUPS) {
     if (g.k === 'vm' || g.k === 'vctc') continue;
-    g.params.forEach((p) => check(p, g.k === 'inflam' ? p.label.toUpperCase() : p.k === 'rbs' ? 'RBS' : g.label));
+    g.params.forEach((p) => check(p, g.k === 'inflam' ? p.label.toUpperCase() : p.k === 'rbs' ? 'RBS' : g.k === 'coag' ? 'COAGULATION PROFILE' : g.label));
   }
   customParams(c).forEach((p) => check(p));
   Object.values(c.charts || {}).forEach((ch) => (ch.cols || []).forEach((p) => check(p)));

@@ -89,6 +89,9 @@ const ReportOCR = (() => {
     ['alp', /\b(alp|alkaline\s*phosphatase)\b/i],
     ['esr', /\besr\b/i],
     ['crp', /\b(c\s*-?\s*reactive\s*protein|q?crp)\b/i],
+    ['aptt', /\b(a\s*\.?\s*p\s*\.?\s*t\s*\.?\s*t|activated\s*partial\s*thromboplastin(\s*time)?)\b/i],
+    ['inr', /\binr\b/i],
+    ['pt', /\b(prothrombin\s*time|p\.?\s*t)\b(?!\s*name)/i],
     ['hbsag', /\bhbs\s*ag\b/i],
     ['hcv', /\b(anti\s*-?\s*)?hcv\b/i],
     ['hiv', /\bhiv(\s*[i1]\s*(&|and)\s*[i2]+)?\b/i],
@@ -97,7 +100,7 @@ const ReportOCR = (() => {
   const SANE = {
     hb: [2, 25], wbc: [300, 150000], plt: [3000, 2500000], rbs: [20, 900], urea: [2, 450], creat: [0.1, 25],
     na: [95, 190], k: [1.5, 9.5], tbili: [0, 45], dbili: [0, 35], ibili: [0, 35], sgot: [1, 8000], sgpt: [1, 8000],
-    alp: [10, 3500], esr: [0, 160], crp: [0, 600],
+    alp: [10, 3500], esr: [0, 160], crp: [0, 600], pt: [8, 120], inr: [0.5, 12], aptt: [15, 200],
   };
 
   function fixDigits(line) {
