@@ -3723,6 +3723,30 @@ const App = (() => {
     return `📤 ${i + 1}/${steps.length} · Send ${i ? `case ${i}: ${steps[i].say}` : 'greeting'}`;
   };
   const recOt = (cases, dd) => keepRecord('otlist', { key: dd.date, title: `OT list — ${fmtDate(dd.date)}`, cases, args: [cases, dd] });
+
+  // ---- Operative notes as a Word file: the unit's own "DISCHARGE SUMMARY ANNEXURE" (assets/templates/operative-notes.docx),
+  // untouched except the patient's name, DIAGNOSIS IN DETAIL, PROCEDURE IN DETAIL and OPERATIVE NOTES.
+  async function opNotesDocx({ name, diagnosis, procedure, notes }) {
+    const buf = await (await fetch('assets/templates/operative-notes.docx')).arrayBuffer();
+    const z = await window.JSZip.loadAsync(buf);
+    let x = await z.file('word/document.xml').async('string');
+    const xe = (t) => String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const para = (t) => `<w:p><w:pPr><w:pStyle w:val="p1"/></w:pPr><w:r><w:t xml:space="preserve">${xe(t)}</w:t></w:r></w:p>`;
+    const paras = (text) => (String(text || '').toUpperCase().split('\n').map((l) => l.trim()).filter(Boolean).map(para).join('') || para(''));
+    const P = /<w:p[ >][\s\S]*?<\/w:p>/g;
+    const all = x.match(P);
+    const at = (needle) => all.findIndex((p) => p.includes(needle));
+    const swap = (from, to, xml) => { const a = x.indexOf(all[from]); const b = x.indexOf(all[to], a) + all[to].length; x = x.slice(0, a) + xml + x.slice(b); };
+    // from the bottom up, so the earlier positions stay right
+    swap(at('UNDER SAP, UNDER SA'), at('AK SLAB APPLIED.'), paras(notes));
+    swap(at('>IMPLANT EXIT<'), at('>IMPLANT EXIT<'), paras(procedure));
+    swap(at('1 YEAR OLD OPERATED BOTH BONE LEG'), at('1 YEAR OLD OPERATED BOTH BONE LEG'), paras(diagnosis));
+    x = x.replace('<w:t>RAJA</w:t>', `<w:t xml:space="preserve">${xe(String(name || '').toUpperCase())}</w:t>`);
+    z.file('word/document.xml', x);
+    const blob = await z.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+    const fname = `OPERATIVE_NOTES_${String(name || 'PATIENT').toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '')}.docx`;
+    return new File([blob], fname, { type: blob.type });
+  }
   // the pictures a (frozen) case had, of one kind, oldest first
   const frozenImgs = (c, kind) => listOf(c.images).filter((i) => i.kind === kind).map((i) => i.id);
   async function otXrays(cases, dd) {
@@ -4048,6 +4072,8 @@ const App = (() => {
                 <button type="button" class="btn primary" id="out-imgs">Generate PDF</button></div>
               <div class="out-row"><div><b>3 · Discharge PowerPoint</b><div class="muted small">Patient slide (name, age/sex, IP no., DOA/DOS/DOD, diagnosis, procedure, phone, address), then pre-op X-ray, wound pic if any, post-op X-ray, then the discharge summary (one page per slide). Saved as NAME_AGE-SEX_IPNO.</div></div>
                 <button type="button" class="btn primary" id="out-ppt">Download PowerPoint</button></div>
+              <div class="out-row"><div><b>4 · Operative notes (Word)</b><div class="muted small">The unit's discharge summary annexure, with this patient's name, diagnosis, procedure and operative notes.</div></div>
+                <button type="button" class="btn primary" id="out-opdoc">Download Word</button></div>
             </div>
           </div>`;
       },
@@ -4329,6 +4355,15 @@ const App = (() => {
           else Print.imagesPdf(c(), d, sections, Store.meta);
         };
 
+        $('#out-opdoc', el).onclick = async () => {
+          const d = save();
+          const cc = c();
+          const notes = cc.opNotes || d.opNotes;
+          if (!String(notes || '').trim()) return toast('No operative notes yet — write them under Operative details on the case page', 4500);
+          try {
+            offerFile(await opNotesDocx({ name: cc.name, diagnosis: d.diagnosis || cc.diagnosis, procedure: d.procedure || cc.procedureDone || cc.plan, notes }));
+          } catch (err) { toast('Couldn\'t make the Word file: ' + err.message, 5000); }
+        };
         $('#out-ppt', el).onclick = async (e) => {
           const btn = e.currentTarget;
           const d = save();

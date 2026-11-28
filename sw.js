@@ -1,7 +1,7 @@
 // Offline cache for the app shell. Bump VERSION with each release so phones
 // pick up the new files; data never goes through here (it lives in the
 // browser's storage or Firestore).
-const VERSION = 'v242';
+const VERSION = 'v243';
 const CACHE = 'preop-ward-' + VERSION;
 const SHELL = [
   './',
@@ -44,6 +44,7 @@ const SHELL = [
   'js/app.js',
   'js/update.js',
   'assets/letterhead.jpg',
+  'assets/templates/operative-notes.docx',
   'assets/andry-tree.svg',
   'assets/icons/callus-tree.svg',
   'assets/icons/apple-touch-icon.png',

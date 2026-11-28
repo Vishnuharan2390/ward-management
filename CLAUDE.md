@@ -120,6 +120,11 @@
   (ADV_DVT / ADV_WOUND shared). Buttons "+ X advice" (data-adv-set); dcAdviceKinds(c, d) marks the fitting ones ✦ (suggest).
   The sets are in advTamil's known list, so "↻ from the English advice" finds their Tamil. Tamil written by Callus — dept to review.
 
+## Operative notes Word file (discharge page → Discharge files → "4 · Operative notes (Word)")
+- opNotesDocx in js/app.js fills assets/templates/operative-notes.docx (the unit's DISCHARGE SUMMARY ANNEXURE) with JSZip: only the name
+  (the "RAJA" run), DIAGNOSIS IN DETAIL, PROCEDURE IN DETAIL (from the discharge form) and OPERATIVE NOTES (c.opNotes, one paragraph per line)
+  change; the template's sample paragraphs are found by their text. File OPERATIVE_NOTES_<NAME>.docx.
+
 ## History of injury / illness
 - In Edit details (CaseForm, textarea name="history", in BASIC) — not on the e-case sheet page. The discharge summary H/O injury /
   illness box starts from it unless the discharge draft already has its own text.
