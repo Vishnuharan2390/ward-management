@@ -1572,6 +1572,7 @@ const App = (() => {
  <fieldset class="card" id="sec-plan"><legend>Diagnosis & plan</legend>
               <label class="span2">Diagnosis<textarea name="diagnosis" rows="2">${esc(c.diagnosis)}</textarea></label>
               <label class="span2">Plan (proposed surgery)<textarea name="plan" rows="2">${esc(c.plan)}</textarea></label>
+              <label class="span2">Procedure done <span class="muted small">— leave empty if not operated</span><textarea name="procedureDone" rows="2">${esc(c.procedureDone || '')}</textarea></label>
               <label class="span2">History of injury / illness <span class="muted small">— goes into the discharge summary</span><textarea name="history" rows="3">${esc(c.history || '')}</textarea></label>
               <label>Level<select name="level">${levelOpts(c.level)}</select><span class="hint" id="level-hint"></span></label>
               ${id ? '' : `<label class="span2">Comorbidities<input name="comorbid" value="${esc(c.comorbid)}"></label>`}
@@ -1647,7 +1648,7 @@ const App = (() => {
 
         // Scheme is set from rounds / the OT list; treatment and written-by aren't asked here (the admission
         // deck still has them). None of the three is in this form, so saving leaves them as they are.
-        const BASIC = ['name', 'age', 'sex', 'ipNo', 'ward', 'doa', 'attender', 'phone', 'aadhar', 'address', 'diagnosis', 'plan', 'history', 'level', 'comorbid', 'implants', 'mode'];
+        const BASIC = ['name', 'age', 'sex', 'ipNo', 'ward', 'doa', 'attender', 'phone', 'aadhar', 'address', 'diagnosis', 'plan', 'procedureDone', 'history', 'level', 'comorbid', 'implants', 'mode'];
 
         // Images picked before the case exists are held here and saved with it.
         const pending = [];

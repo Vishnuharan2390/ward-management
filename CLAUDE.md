@@ -88,7 +88,7 @@
   (doneTodayHTML, .nb-workdone); the ward status PDF (SharePdf.wardPdf) and printout (Print.wardBoard) add a green "WORK DONE: …" row
   under the patient (workDoneToday in js/data.js).
 - Opinion / To-do box: opinions keep the line as typed (o.line; opLine falls back to "DEPT OPINION" for old ones) — no "OPINION" added.
-- Case form: Aadhaar number (c.aadhar, in BASIC).
+- Case form (Edit details): Aadhaar number (c.aadhar) and Procedure done (c.procedureDone), both in BASIC.
 
 ## Routine ESR / qCRP and FBS / PPBS (rounds "due today" panel)
 - monitorDue(c, unitId) in js/data.js; dueHTML / dueSave in js/app.js (blue panel above "Deranged" on the rounds card).
