@@ -1542,7 +1542,13 @@ function courseTemplate(c, d) {
     'THE PATIENT WAS ADMITTED FROM TRIAGE. INITIAL MANAGEMENT WAS DONE AS PER MODIFIED ATLS PROTOCOL. NECESSARY INVESTIGATIONS WERE TAKEN.',
     up(d.diagnosis) ? `PATIENT WAS DIAGNOSED WITH ${up(d.diagnosis)}.` : '',
     operated
-      ? `AFTER OBTAINING FITNESS, PATIENT UNDERWENT ${up(d.procedure)} UNDER ${ANAES} ON ${fmtDate(d.dos)}. POST-OPERATIVE PERIOD WAS UNEVENTFUL.`
+      ? (() => {
+        // ankle block / local anaesthesia: no anaesthesia assessment, consent only
+        const an = up(`${c.opBuild?.anaes || ''} ${c.opNotes || ''} ${d.opNotes || ''} ${d.procedure || ''}`);
+        const local = /ANKLE BLOCK|\bLA\b|LOCAL ANA?ESTHESIA|DIGITAL BLOCK|RING BLOCK/.test(an);
+        const under = !local ? ANAES : /ANKLE BLOCK/.test(an) ? 'ANKLE BLOCK' : 'LOCAL ANAESTHESIA';
+        return `${local ? 'INFORMED CONSENT WAS OBTAINED.' : 'ANAESTHESIA ASSESSMENT WAS DONE AND INFORMED CONSENT WAS OBTAINED.'} ${local ? '' : 'AFTER OBTAINING FITNESS, '}PATIENT UNDERWENT ${up(d.procedure)} UNDER ${under} ON ${fmtDate(d.dos)}. POST-OPERATIVE PERIOD WAS UNEVENTFUL.`;
+      })()
       : (up(d.procedure) ? managedSentence(up(d.procedure)) : ''),
     ops.length ? `EXPERT OPINIONS WERE OBTAINED FROM ${ops.length > 1 ? ops.slice(0, -1).join(', ') + ' AND ' + ops.at(-1) : ops[0]} AND ORDERS WERE FOLLOWED.` : '',
     (DISPOSITIONS[d.disposition] || DISPOSITIONS.discharge).course,

@@ -120,6 +120,11 @@
   (ADV_DVT / ADV_WOUND shared). Buttons "+ X advice" (data-adv-set); dcAdviceKinds(c, d) marks the fitting ones ✦ (suggest).
   The sets are in advTamil's known list, so "↻ from the English advice" finds their Tamil. Tamil written by Callus — dept to review.
 
+## Course in hospital (courseTemplate in js/data.js, "↻ auto-write")
+- Operated: "ANAESTHESIA ASSESSMENT WAS DONE AND INFORMED CONSENT WAS OBTAINED. AFTER OBTAINING FITNESS, PATIENT UNDERWENT … UNDER GA/RA".
+  Ankle block / LA / digital or ring block (c.opBuild.anaes, op notes or procedure): only "INFORMED CONSENT WAS OBTAINED.", and
+  "UNDER ANKLE BLOCK" / "UNDER LOCAL ANAESTHESIA". Conservative cases unchanged.
+
 ## Operative notes Word file (discharge page → Discharge files → "4 · Operative notes (Word)")
 - opNotesDocx in js/app.js fills assets/templates/operative-notes.docx (the unit's DISCHARGE SUMMARY ANNEXURE) with JSZip: the unit
   ("UNIT…I…." → Store.meta.unitId), the name
