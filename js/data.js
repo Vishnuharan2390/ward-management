@@ -68,7 +68,7 @@ const UNITS = [
   // 30 Nov 2026: old Unit V's faculty → IV, old VI → V, old IV → VI
   { id: 'IV', chief: 'PROF. DR. SENTHIL KUMAR MS ORTHO', aps: ['DR. ALAGURAJESH MS ORTHO', 'DR. MOHAN RAJ MS ORTHO'] },
   { id: 'V', chief: 'PROF. DR. SINGARAVEL MS ORTHO', aps: ['DR. GOPINATH MS ORTHO', 'DR. GOPI MANOHAR DNB ORTHO'] },
-  { id: 'VI', chief: 'PROF. DR. PATHIARASAKUMAR MS ORTHO', aps: ['DR. BALAJI MS ORTHO', 'DR. SARAVANAN MS ORTHO'] },
+  { id: 'VI', chief: 'PROF. DR. K.P. SARAVANAKUMAR MS ORTHO', aps: ['DR. BALAJI MS ORTHO', 'DR. SARAVANAN MS ORTHO'] },
 ];
 // Built-in roster; names edited in Settings (meta.roster) take precedence.
 function unitOf(id) {

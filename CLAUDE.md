@@ -40,7 +40,7 @@
 - This is a view, not a security boundary: firestore.rules still let any unit member read/write the unit.
 
 ## Faculty (UNITS in js/data.js)
-- 30 Nov 2026 the faculty moved: old Unit V's chief + APs → IV, old VI → V, old IV → VI (UNITS updated). rosterSwap() in js/app.js moves
+- 30 Nov 2026 the faculty moved: old Unit V's chief + APs → IV, old VI → V, old IV's APs → VI with chief K.P. SARAVANAKUMAR (UNITS updated). rosterSwap() in js/app.js moves
   Settings-edited names (meta.roster) the same way once per unit (flag meta.rosterSwap1). Specialties stay with the unit numbers.
 
 ## Unit specialties (SPECIALTIES in js/data.js)
