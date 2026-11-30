@@ -5962,6 +5962,18 @@ const App = (() => {
   // statuses and other internal values stay as they are).
   const CAPS_FIELDS = ['name', 'ward', 'attender', 'address', 'diagnosis', 'plan', 'level', 'scheme', 'comorbid', 'implants', 'mode', 'treatment', 'writtenBy', 'ipNo'];
   let capsChecked = false;
+  // One-time (30 Nov 2026): faculty moved units — names edited in Settings move with them (old V → IV, VI → V, IV → VI).
+  function rosterSwap() {
+    if (Store.meta.rosterSwap1) return;
+    const r = Store.meta.roster || {};
+    const ch = { rosterSwap1: true };
+    if (r.IV || r.V || r.VI) {
+      const roster = { ...r };
+      for (const [to, from] of [['IV', 'V'], ['V', 'VI'], ['VI', 'IV']]) { if (r[from]) roster[to] = r[from]; else delete roster[to]; }
+      ch.roster = roster;
+    }
+    Store.setMeta(ch);
+  }
   function capsMigrate() {
     if (Store.meta.capsV1) return;
     const U = (x) => (typeof x === 'string' ? x.toUpperCase() : x);
@@ -6118,6 +6130,7 @@ const App = (() => {
     if (!capsChecked && (Store.status === 'ok' || Store.mode === 'local') && Object.keys(Store.cases).length) {
       capsChecked = true;
       setTimeout(capsMigrate, 1500);
+      setTimeout(rosterSwap, 2000);
       setTimeout(doaFix, 2500);
     }
     if (!current) return render();

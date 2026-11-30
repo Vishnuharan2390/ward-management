@@ -39,6 +39,10 @@
   (logUpdate in js/app.js; kept 7 days). Owners / unit admins can preview a view: Settings → Views (sessionStorage).
 - This is a view, not a security boundary: firestore.rules still let any unit member read/write the unit.
 
+## Faculty (UNITS in js/data.js)
+- 30 Nov 2026 the faculty moved: old Unit V's chief + APs → IV, old VI → V, old IV → VI (UNITS updated). rosterSwap() in js/app.js moves
+  Settings-edited names (meta.roster) the same way once per unit (flag meta.rosterSwap1). Specialties stay with the unit numbers.
+
 ## Unit specialties (SPECIALTIES in js/data.js)
 - I arthroplasty, II arthroscopy, III tumour, IV spine, V paediatrics (VI is called "Foot & ankle" — UNIT_NAMES, a label only). Each case gets `specs` (specsOf) written
   by its own unit's app (tagSpecs in js/app.js). firestore.rules let a specialty unit read (not write) cases whose
