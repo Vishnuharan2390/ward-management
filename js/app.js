@@ -2564,6 +2564,7 @@ const App = (() => {
           <div class="form-actions">
             <button class="btn primary" id="ot-go" ${sel.length ? '' : 'disabled'}>Generate OT list PDF</button>
             <button class="btn primary" id="ot-go2" ${sel.length ? '' : 'disabled'}>Generate OT list print PDF</button>
+            <button class="btn" id="ot-save" ${sel.length ? '' : 'disabled'}>⬇ Export OT list PDF</button>
             <button class="btn wa" id="ot-wa" ${sel.length ? '' : 'disabled'}>WhatsApp OT list PDF</button>
             ${otWaReady() ? `<button class="btn wa" id="ot-wa-bot" ${sel.length ? '' : 'disabled'} title="${esc(otWaNumbers().join(', '))}">WhatsApp group + OT contacts (${otWaNumbers().length})</button>` : ''}
             <button class="btn" id="ot-mail" ${sel.length ? '' : 'disabled'} title="${esc(Store.meta.otEmail ? 'To ' + Store.meta.otEmail : 'Set the address in Settings')}">Email OT list PDF</button>
@@ -2840,6 +2841,7 @@ const App = (() => {
       };
       $('#ot-go', el).onclick = () => generate(false);
       $('#ot-go2', el).onclick = () => generate(true);
+      $('#ot-save', el).onclick = () => { const [cases, dd] = build(); sendScheme(cases, dd); recOt(cases, dd); SharePdf.otSave(cases, dd); };
       $('#ot-wa', el).onclick = () => { const [cases, dd] = build(); sendScheme(cases, dd); recOt(cases, dd); SharePdf.ot(cases, dd); };
       // The unit's WhatsApp bot sends the PDF to the OT contacts in Settings.
       const waBot = $('#ot-wa-bot', el);

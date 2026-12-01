@@ -226,6 +226,7 @@
   (WhatsApp puts it on the first picture). Button shows "📤 2/4 · Send case 1: NAME (3 pictures)".
 
 ## OT list PDF on WhatsApp
+- "⬇ Export OT list PDF" (#ot-save → SharePdf.otSave) saves the file directly (download), no share sheet.
 - File "OT LIST UNIT I 28-11-2026.pdf" (otFileName, js/data.js). SharePdf.ot / the bot button / Records rebuild share it with
   otShareText(draft): "GOOD MORNING SIR / OT LIST FOR TOMORROW 28/11/2026 SIR / THANK YOU SIR" (also copied to the clipboard).
 

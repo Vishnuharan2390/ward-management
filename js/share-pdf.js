@@ -257,6 +257,8 @@ const SharePdf = (() => {
   return {
     ward: (cases, meta, post) => send(wardPdf(cases, meta, post)),
     otOpen: (cases, draft, twice = false) => open(otPdf(cases, draft, twice)),
+    // Export: save the file itself (iPhone: Downloads in Files; computer: the Downloads folder)
+    otSave: (cases, draft) => { const f = otPdf(cases, draft); download(f, `Saved ${f.name}`); },
     pending: (cases, meta, post) => send(pendingPdf(cases, meta, post)),
     ot: (cases, draft, twice = false) => send(otPdf(cases, draft, twice), otShareText(draft)),
     otEmail: (cases, draft, to) => email(otPdf(cases, draft), to, draft),
