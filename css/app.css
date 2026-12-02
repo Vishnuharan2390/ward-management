@@ -1135,13 +1135,13 @@ html[data-ui="tangerine"] .btn.primary { white-space: nowrap; text-align: left; 
 
 /* ---- Andry tree emblem (orthopaedics): title bar + hospital panel; takes each look's colour ---- */
 .brand-ico, html[data-ui] .brand-ico {
-  width: 18px; height: 22px; background: currentColor; box-shadow: none; border-radius: 0;
+  width: 22px; height: 27px; background: currentColor; box-shadow: none; border-radius: 0;
   -webkit-mask: url(../assets/andry-tree.svg) center / contain no-repeat; mask: url(../assets/andry-tree.svg) center / contain no-repeat;
 }
 .brand-ico::before, .brand-ico::after { display: none; }
 html[data-ui="dos"] .brand-ico { display: inline-block; }
 .hosp-logo {
-  width: 46px; height: 58px; margin: 0 auto 6px; background: var(--brand); color: var(--brand);
+  width: 56px; height: 70px; margin: 0 auto 6px; background: var(--brand); color: var(--brand);
   -webkit-mask: url(../assets/andry-tree.svg) center / contain no-repeat; mask: url(../assets/andry-tree.svg) center / contain no-repeat;
 }
 html.grad .hosp-logo { background: var(--gink); }
@@ -1175,7 +1175,7 @@ html[data-ui="graphite"] .btn:hover:not(:disabled) { filter: brightness(1.12); }
 html[data-ui="graphite"] h1, html[data-ui="graphite"] h2, html[data-ui="graphite"] h3, html[data-ui="graphite"] legend { font-weight: 600; letter-spacing: -.01em; }
 /* hero-style hospital panel: big white line, grey second line, mono eyebrow */
 html[data-ui="graphite"] .hosp { text-align: left; padding: 18px 18px 16px; background: radial-gradient(420px 200px at 100% 0%, rgba(255,255,255,.08), transparent 70%), var(--card); }
-html[data-ui="graphite"] .hosp-logo { margin: 0 0 10px; background: #f2f2f2; width: 38px; height: 48px; }
+html[data-ui="graphite"] .hosp-logo { margin: 0 0 10px; background: #f2f2f2; width: 46px; height: 58px; }
 html[data-ui="graphite"] .hosp-l1 { font-size: 1.35rem; font-weight: 600; letter-spacing: -.01em; color: #f5f5f5; line-height: 1.2; }
 html[data-ui="graphite"] .hosp-l2 { font-size: 1.1rem; font-weight: 500; color: #8a8a90; }
 html[data-ui="graphite"] .hosp-l3 { font-size: .9rem; font-weight: 500; color: #c9c9ce; margin-top: 6px; }

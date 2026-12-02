@@ -2,7 +2,7 @@
   <!-- Callus app icon: the Andry tree (assets/andry-tree.svg) in stark white on black, red rim. -->
   <rect width="512" height="512" rx="112" fill="#000"/>
   <rect x="10" y="10" width="492" height="492" rx="102" fill="none" stroke="#e10600" stroke-width="20"/>
-  <g transform="translate(136.0 110.0) scale(3.0)" color="#fff" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="translate(112 76) scale(3.6)" color="#fff" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
   
   <path d="M10 96 Q40 91 70 96" stroke-width="3.2"/>
   <path d="M26.5 95 V40" stroke-width="6"/>
