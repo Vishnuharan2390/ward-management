@@ -58,7 +58,9 @@
 
 ## Logo
 - The emblem is the Andry tree (assets/andry-tree.svg; title bar + hospital panel via CSS mask). assets/icons/callus-tree.svg = that tree
-  in white on navy; the PNG app icons are rendered from it (Playwright screenshot, 192/512/maskable/apple 180).
+  in bold white on black with a red (#e10600) rim — the "stark" look (2 Dec 2026: thicker strokes and leaves in both SVGs); the PNG app
+  icons are rendered from it (Playwright screenshot: 192/512 as the SVG; maskable = black, red ring, tree in the safe zone; apple 180 =
+  black square with a red rim).
 
 ## Settings fold-away sections
 - Implant database (#implants), Level of surgery database (#levels), Unit staff (#staff) and each unit inside it (#staff-I…) are
