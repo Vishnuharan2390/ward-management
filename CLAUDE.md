@@ -57,11 +57,10 @@
 - Removal steps are at the top of js/demo.js.
 
 ## Logo
-- The emblem is the Andry tree (assets/andry-tree.svg; title bar + hospital panel via CSS mask). assets/icons/callus-tree.svg = that tree
-  in bold white on black with a red (#e10600) rim — the "stark" look (2 Dec 2026: thicker strokes and leaves in both SVGs; tree scale 3.6 in the
-  icon; title-bar .brand-ico 22×27, .hosp-logo 56×70); the PNG app
-  icons are rendered from it (Playwright screenshot: 192/512 as the SVG; maskable = black, red ring, tree in the safe zone; apple 180 =
-  black square with a red rim).
+- The emblem is the Andry tree (assets/andry-tree.svg, the original thin drawing; title bar + hospital panel via CSS mask, .brand-ico 22×27,
+  .hosp-logo 56×70). assets/icons/callus-tree.svg = that tree in white on navy (#13294b) with a red (#d32f2f) rim, tree at scale 3.6
+  (2 Dec 2026: back to navy/red/thin after a short-lived "stark" black version, but bigger). PNG app icons are rendered from it (Playwright:
+  192/512 as the SVG; maskable = navy, red ring, tree in the safe zone; apple 180 = navy square with a red rim).
 
 ## Settings fold-away sections
 - Implant database (#implants), Level of surgery database (#levels), Unit staff (#staff) and each unit inside it (#staff-I…) are
