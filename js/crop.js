@@ -1,5 +1,6 @@
 // Crop (and rotate) a picture before it is added to a case. One screen per picture:
-// drag the corners to crop, drag inside to move, ⟲ rotates 90°, Full resets, ✓ Use keeps it,
+// drag the corners to crop, drag inside to move, ⟲ rotates 90°, Full resets, ✓ Use cropped keeps the crop,
+// Use as is keeps the picture untouched (Use all N as is: the rest too, when several are picked),
 // Don't add leaves it out. cropAll(files) → the pictures to add, as JPEG files.
 const ImageCrop = (() => {
   const PAD = 18; // room round the picture so the handles at its edges aren't cut off
@@ -47,7 +48,8 @@ const ImageCrop = (() => {
           <button type="button" class="btn" data-c="rot" aria-label="Rotate">⟲</button>
           <button type="button" class="btn" data-c="full">Full</button>
           <button type="button" class="btn" data-c="skip">Don't add</button>
-          <button type="button" class="btn primary" data-c="ok">✓ Use</button>
+          <button type="button" class="btn" data-c="asis">Use as is</button>${total > 1 && n < total ? `<button type="button" class="btn" data-c="allasis">Use all ${total - n + 1} as is</button>` : ''}
+          <button type="button" class="btn primary" data-c="ok">✓ Use cropped</button>
         </div>`;
       document.body.appendChild(wrap);
       const area = wrap.querySelector('.crop-area');
@@ -151,6 +153,8 @@ const ImageCrop = (() => {
         if (c === 'rot') { rot = (rot + 270) % 360; src = rotated(img, rot); layout(false); }
         else if (c === 'full') { r = { x: 0, y: 0, w: W, h: H }; draw(); }
         else if (c === 'skip') finish(null);
+        else if (c === 'asis') finish(file); // the picture exactly as picked, no crop
+        else if (c === 'allasis') finish({ allAsIs: true, file }); // this one and the rest, uncropped
         else if (c === 'ok') {
           const s = src.width / W;
           const sx = Math.round(r.x * s);
@@ -176,6 +180,7 @@ const ImageCrop = (() => {
     for (let i = 0; i < list.length; i++) {
       let f;
       try { f = await edit(list[i], i + 1, list.length); } catch { f = list[i]; }
+      if (f?.allAsIs) { out.push(...list.slice(i)); break; }
       if (f) out.push(f);
     }
     return out;
