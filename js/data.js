@@ -962,11 +962,14 @@ function matchOtHistory(plan, diagnosis, skip) {
 }
 
 // Implants for a plan: previous OT lists first, then the reference list.
+// The unit's current wording for implants that older lists wrote differently.
+const IMPLANT_NOW = [[/\b5\s*-\s*11 HOLED ASIAN DCP\b/gi, '5-10 HOLED ASIAN DCP']];
+const implantNow = (t) => IMPLANT_NOW.reduce((x, [re, to]) => x.replace(re, to), String(t || ''));
 function suggestImplantsFor(plan, diagnosis, rules) {
   const h = matchOtHistory(plan, diagnosis);
-  if (h) return { implants: h.entry.implants, source: 'history', entry: h.entry, score: h.score };
+  if (h) return { implants: implantNow(h.entry.implants), source: 'history', entry: h.entry, score: h.score };
   const r = suggestFromPlan(plan, rules, diagnosis);
-  return r.implants ? { implants: r.implants, source: 'list', matches: r.matches } : { implants: '', source: '' };
+  return r.implants ? { implants: implantNow(r.implants), source: 'list', matches: r.matches } : { implants: '', source: '' };
 }
 
 const UNIT_IMPLANTS_REMOVED = ['ot2_15', 'ot2_20', 'ot2_23']; // femur shaft plating, cancellous screws, SS grafting

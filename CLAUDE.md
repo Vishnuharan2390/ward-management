@@ -112,6 +112,10 @@
   Posts give name/age/sex, IP, ward, mode, diagnosis, phone, address (saved to the case, NOT shown on the PPT page or slides), plan, treatment (Rx: / RX_LINE), written by = sender;
   "Professor:"/"DAOS:" lines that day fill the title slide; consolidation is counted if still empty.
 
+## Implant suggestions (suggestImplantsFor in js/data.js)
+- Past OT lists (OT_HISTORY) first, then the implant database. IMPLANT_NOW rewrites old wording to the unit's current one
+  (5-11 HOLED ASIAN DCP → 5-10 HOLED ASIAN DCP). Tibia nail sizes: 8,9,10 only.
+
 ## Picture crop screen (js/crop.js, cropAll)
 - Buttons: ⟲ · Full · Don't add · "Use as is" (the picture untouched) · "Use all N as is" (this and the rest, when several are picked) ·
   "✓ Use cropped".
