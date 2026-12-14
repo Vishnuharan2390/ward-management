@@ -139,7 +139,18 @@ const Classify = (() => {
       { k: 'sens', l: 'Upper limb sensation', opts: [[0, 'Complete loss'], [1, 'Severe loss / pain'], [2, 'Mild loss'], [3, 'Normal']] },
       { k: 'bl', l: 'Bladder', opts: [[0, 'Cannot void voluntarily'], [1, 'Marked difficulty'], [2, 'Mild–moderate difficulty'], [3, 'Normal']] },
     ], say: (t) => `${t} / 18 — ${t >= 15 ? 'mild' : t >= 12 ? 'moderate' : 'severe'}` },
-    odi: { n: 'Oswestry Disability Index (ODI)', type: 'index', items: ['Pain intensity', 'Personal care', 'Lifting', 'Walking', 'Sitting', 'Standing', 'Sleeping', 'Sex life', 'Social life', 'Travelling'],
+    odi: { n: 'Oswestry Disability Index (ODI)', type: 'index', items: [
+      ['Pain intensity', ['I have no pain at the moment', 'The pain is very mild at the moment', 'The pain is moderate at the moment', 'The pain is fairly severe at the moment', 'The pain is very severe at the moment', 'The pain is the worst imaginable at the moment']],
+      ['Personal care (washing, dressing etc)', ['I can look after myself normally without causing extra pain', 'I can look after myself normally but it causes extra pain', 'It is painful to look after myself and I am slow and careful', 'I need some help but manage most of my personal care', 'I need help every day in most aspects of self-care', 'I do not get dressed, I wash with difficulty and stay in bed']],
+      ['Lifting', ['I can lift heavy weights without extra pain', 'I can lift heavy weights but it gives extra pain', 'Pain prevents me from lifting heavy weights off the floor, but I can manage if they are conveniently placed eg. on a table', 'Pain prevents me from lifting heavy weights, but I can manage light to medium weights if they are conveniently positioned', 'I can lift very light weights', 'I cannot lift or carry anything at all']],
+      ['Walking', ['Pain does not prevent me walking any distance', 'Pain prevents me from walking more than 2 kilometres', 'Pain prevents me from walking more than 1 kilometre', 'Pain prevents me from walking more than 500 metres', 'I can only walk using a stick or crutches', 'I am in bed most of the time']],
+      ['Sitting', ['I can sit in any chair as long as I like', 'I can only sit in my favourite chair as long as I like', 'Pain prevents me sitting more than one hour', 'Pain prevents me from sitting more than 30 minutes', 'Pain prevents me from sitting more than 10 minutes', 'Pain prevents me from sitting at all']],
+      ['Standing', ['I can stand as long as I want without extra pain', 'I can stand as long as I want but it gives me extra pain', 'Pain prevents me from standing for more than 1 hour', 'Pain prevents me from standing for more than 30 minutes', 'Pain prevents me from standing for more than 10 minutes', 'Pain prevents me from standing at all']],
+      ['Sleeping', ['My sleep is never disturbed by pain', 'My sleep is occasionally disturbed by pain', 'Because of pain I have less than 6 hours sleep', 'Because of pain I have less than 4 hours sleep', 'Because of pain I have less than 2 hours sleep', 'Pain prevents me from sleeping at all']],
+      ['Sex life (if applicable)', ['My sex life is normal and causes no extra pain', 'My sex life is normal but causes some extra pain', 'My sex life is nearly normal but is very painful', 'My sex life is severely restricted by pain', 'My sex life is nearly absent because of pain', 'Pain prevents any sex life at all']],
+      ['Social life', ['My social life is normal and gives me no extra pain', 'My social life is normal but increases the degree of pain', 'Pain has no significant effect on my social life apart from limiting my more energetic interests eg. sport', 'Pain has restricted my social life and I do not go out as often', 'Pain has restricted my social life to my home', 'I have no social life because of pain']],
+      ['Travelling', ['I can travel anywhere without pain', 'I can travel anywhere but it gives me extra pain', 'Pain is bad but I manage journeys over two hours', 'Pain restricts me to journeys of less than one hour', 'Pain restricts me to short necessary journeys under 30 minutes', 'Pain prevents me from travelling except to receive treatment']],
+    ],
       say: (pc) => `${pc}% — ${pc <= 20 ? 'minimal' : pc <= 40 ? 'moderate' : pc <= 60 ? 'severe' : pc <= 80 ? 'crippled' : 'bed-bound'} disability` },
     ndi: { n: 'Neck Disability Index (NDI)', type: 'index', items: ['Pain intensity', 'Personal care', 'Lifting', 'Reading', 'Headaches', 'Concentration', 'Work', 'Driving', 'Sleeping', 'Recreation'],
       say: (pc, raw) => `${raw} / 50 (${pc}%) — ${raw <= 4 ? 'no' : raw <= 14 ? 'mild' : raw <= 24 ? 'moderate' : raw <= 34 ? 'severe' : 'complete'} disability` },
@@ -559,6 +570,11 @@ const Classify = (() => {
         : `<fieldset class="cls-it"><legend>${esc(it.l)}</legend>${it.opts.map(([v, t]) => `<label class="cls-opt"><input type="radio" name="it-${it.k}" value="${esc(v)}"${String(items[it.k]) === String(v) ? ' checked' : ''}><b>${esc(def.type === 'score' ? Math.floor(v * 2) / 2 : v || '—')}</b> <span>${esc(t)}</span></label>`).join('')}</fieldset>`)).join('') : '';
     }
     if (def.type === 'index') {
+      if (Array.isArray(def.items[0])) {
+        return `<p class="muted small">Tick the one statement in each section that fits the patient best. Leave out a section that doesn't apply (e.g. sex life) — the % is worked out of the sections answered.</p>
+          ${def.items.map(([l, st], i) => `<fieldset class="cls-it"><legend>Section ${i + 1} – ${esc(l)}</legend>${st.map((t, n) => `<label class="cls-opt"><input type="radio" name="it-${i}" value="${n}"${String(items[i]) === String(n) ? ' checked' : ''}><b>${n}</b> <span>${esc(t)}</span></label>`).join('')}</fieldset>`).join('')}
+          <p class="muted small">Fairbank JC, Pynsent PB. The Oswestry Disability Index. Spine 2000;25(22):2940–52.</p>`;
+      }
       return `<p class="muted small">Each section 0 – 5 (0 = no problem … 5 = worst), as the patient answers the questionnaire. Leave out sections not answered.</p>
         ${def.items.map((l, i) => `<div class="cls-idx"><span>${i + 1}. ${esc(l)}</span><span class="cls-seg">${[0, 1, 2, 3, 4, 5].map((n) => `<label><input type="radio" name="it-${i}" value="${n}"${String(items[i]) === String(n) ? ' checked' : ''}><span>${n}</span></label>`).join('')}</span></div>`).join('')}`;
     }

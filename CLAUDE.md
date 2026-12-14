@@ -271,7 +271,7 @@
   Letournel, KL, Ficat, Enneking, Mirels, Pirani, Cierny-Mader… Spine: ASIA chart always + ODI (NDI if cervical); injury → AO Spine TL +
   TLICS + Denis (cervical: AO subaxial + SLIC); listhesis Meyerding; PIVD Pfirrmann; myelopathy mJOA + Nurick; metastasis SINS + Tokuhashi.
 - Types: pick, parts (AO Spine, Cierny), score (TLICS, SLIC, SINS, MESS…), index (ODI / NDI section scores 0–5 → %; section names
-  only, not the questionnaire text), measure (Böhler). Saved c.classif.<key> = {v, say, score?, items?, note?, at, by}.
+  only for NDI; ODI has the full statements of each section from the owner's form — index items as [label, [6 statements]]), measure (Böhler). Saved c.classif.<key> = {v, say, score?, items?, note?, at, by}.
 - Case sheet card "Classification & scores" (after comorbidities); rounds card line "📚 For academics" (nudgeHTML, pending only).
   After New case / Edit details with a changed diagnosis: sessionStorage wm.clsAsk → CaseDetail mount → Classify.ask (sheet of pending
   ones; saving one re-opens the sheet while wm.clsChain = that case). Research CSV has a CLASSIFICATION / SCORES column (summary).
