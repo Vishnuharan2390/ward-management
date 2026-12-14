@@ -509,7 +509,8 @@ const Classify = (() => {
     };
     const asia = keys.includes('asia') || ex.length ? `<div class="cls-asia"><div class="cls-row${pend.includes('asia') ? '' : ' done'}"><span class="cls-n">ASIA chart (ISNCSCI)</span>
         ${pend.includes('asia') ? `<span class="muted small">${ex.length ? 'post-op exam due' : 'not yet'}</span>` : ''}
-        <a class="btn small${pend.includes('asia') ? ' primary' : ''}" href="#/asia/${c.id}">+ ${ex.length ? 'New exam' : 'Fill ASIA chart'}</a></div>
+        <a class="btn small${pend.includes('asia') ? ' primary' : ''}" href="#/asia/${c.id}">+ ${ex.length ? 'New exam' : 'Fill ASIA chart'}</a>
+        <button type="button" class="btn small" data-asia-print="${c.id}" data-ex="${esc(ex.length ? ex[ex.length - 1].id : '')}">🖨</button></div>
         ${ex.map((e) => `<a class="cls-ex" href="#/asia/${c.id}/${e.id}"><b>${esc(e.when || 'Exam')}</b> ${esc(fmtDate(e.date))} — ${esc(e.res ? asiaSay(e.res) : '')}</a>`).join('')}</div>` : '';
     return `<section class="card cls-card" id="cls-card">
       <div class="row-between"><h3>Classification &amp; scores ${pend.length ? `<span class="pill warn">${pend.length} to do</span>` : '<span class="pill ok">done</span>'}</h3></div>
@@ -649,7 +650,8 @@ const Classify = (() => {
       ${sheetBody(k, d)}
       <div class="cls-total" aria-live="polite"></div>
       <label>Note (optional)<input name="note" value="${esc(d.note || '')}" placeholder="e.g. on CT, as per the chief"></label>
-      <div class="form-actions"><button class="btn primary">Save</button>${c.classif?.[k] ? '<button type="button" class="btn" data-cls-del>Remove</button>' : ''}<button type="button" class="btn" data-close>Cancel</button></div>
+      <div class="form-actions"><button class="btn primary">Save</button>${k === 'odi' ? '<button type="button" class="btn" data-odi-print>🖨 Printable form</button>' : ''}${c.classif?.[k] ? '<button type="button" class="btn" data-cls-del>Remove</button>' : ''}<button type="button" class="btn" data-close>Cancel</button></div>
+      ${k === 'odi' ? '<p class="muted small">Printable form: A4 with the patient\'s name — blank boxes for the patient to tick, or ticked with the answers chosen above.</p>' : ''}
     </form>`;
     m.hidden = false;
     m.classList.add('sheet-wrap');
@@ -665,6 +667,10 @@ const Classify = (() => {
     m.onclick = (e) => {
       if (e.target === m || e.target.closest('[data-close]')) close();
       if (e.target.closest('[data-cls-del]')) { Store.patch('cases', caseId, { [`classif.${k}`]: DELETE }); close(); }
+      if (e.target.closest('[data-odi-print]')) {
+        const r = read(k, f);
+        FormsPdf.odi({ id: caseId, ...Store.cases[caseId] }, r?.items || null, r ? (d.at && d.v === r.v ? new Date(d.at).toISOString().slice(0, 10) : todayISO()) : '');
+      }
     };
     f.onsubmit = (e) => {
       e.preventDefault();
@@ -706,6 +712,14 @@ const Classify = (() => {
       if (e.target === m || e.target.closest('[data-close]')) { try { sessionStorage.removeItem('wm.clsChain'); } catch { /* ignore */ } close(); }
     };
   }
+
+  // 🖨 on the card: the latest ASIA exam as a PDF (blank chart when there is none)
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-asia-print]');
+    if (!b) return;
+    const c = Store.cases[b.dataset.asiaPrint];
+    if (c) FormsPdf.asia({ id: b.dataset.asiaPrint, ...c }, b.dataset.ex ? c.asia?.[b.dataset.ex] || null : null);
+  });
 
   // the chips / buttons work on any page (rounds card, case sheet)
   document.addEventListener('click', (e) => {
@@ -800,6 +814,8 @@ const Classify = (() => {
           </div>
           <div class="card" id="as-res">${resultHTML()}</div>
           <div class="form-actions asia-acts"><button type="button" class="btn primary" id="as-save">Save ASIA chart</button>
+            <button type="button" class="btn" id="as-print">🖨 Print / PDF</button>
+            <button type="button" class="btn" id="as-blank">🖨 Blank chart</button>
             ${exId && c.asia?.[exId] ? '<button type="button" class="btn" id="as-del">Delete this exam</button>' : ''}
             <a class="btn" href="#/case/${caseId}">Cancel</a></div>
         </div>`;
@@ -867,6 +883,8 @@ const Classify = (() => {
           toast(`✓ ASIA chart saved — ${asiaSay(res)}`, 4000);
           location.hash = `#/case/${caseId}`;
         };
+        $('#as-print', el).onclick = () => FormsPdf.asia({ id: caseId, ...Store.cases[caseId] }, { ...st.ex, by: st.ex.by || Store.who() });
+        $('#as-blank', el).onclick = () => FormsPdf.asia({ id: caseId, ...Store.cases[caseId] }, null);
         const del = $('#as-del', el);
         if (del) del.onclick = () => {
           if (!confirm('Delete this ASIA exam?')) return;

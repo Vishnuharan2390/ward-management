@@ -5832,6 +5832,7 @@ const App = (() => {
     },
   };
 
+  window.wmOfferFile = offerFile; // js/forms-pdf.js hands its PDFs over the same way
   const ROUTES = [
     [/^#?\/?$/, () => Dashboard],
     [/^#\/ward$/, () => Ward],

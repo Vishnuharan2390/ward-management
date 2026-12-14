@@ -284,3 +284,7 @@
   below" fill; asiaCalc → sensory / motor levels, NLI, UEMS / LEMS, LT / PP totals, AIS A–E, ZPP (A). NT counted as normal (warned).
   c.asia.<id> = {date, when, R, L, vac, dap, note, res, at, by}; a new exam starts from the last one. Post-op exam due when operated
   and no exam dated on/after the surgery date.
+- Printable forms (js/forms-pdf.js, FormsPdf, jsPDF A4; handed over via window.wmOfferFile = offerFile from app.js): FormsPdf.odi(c, answers?, date?)
+  — the ODI sheet with name/age/sex, IP, diagnosis, blank boxes or ticked answers + score (ODI sheet → "🖨 Printable form");
+  FormsPdf.asia(c, exam|null) — ISNCSCI grid (grey = no key muscle), red for abnormal, totals, key, VAC/DAP, classification, AIS box
+  (ASIA page → "🖨 Print / PDF" / "🖨 Blank chart"; case card 🖨 = latest exam). jsPDF helvetica has no ≥/≤ — write words.
