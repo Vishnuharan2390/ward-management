@@ -117,6 +117,8 @@
   in the background — no server (true push would need Blaze + a function). iPhone: only from the Home Screen icon.
 - Morning (8 AM–2 PM, once a day): due today (monitorDue: ESR/qCRP, FBS/PPBS, RFT, repeat CBC) + pending from earlier rounds.
   Evening (6–11 PM, once): open investigations / opinions / to-dos + not-yet-entered dues (none → no ping). tick() every minute.
+- Blood reservation (pref blood): 11:00, 12:00, 13:30 (each within the next hour, once a day) when there are OT cases for tomorrow —
+  the OT list draft's selected cases (localStorage wm.v1.otDraft, date = tomorrow) or cases posted with otDate = tomorrow. Opens #/ot/list.
 - Live (Notify.onChange from onStoreChange; first sync = baseline): new case createdBy someone else; c.orders changed with updatedBy
   someone else. Shown via the service worker (reg.showNotification); sw.js notificationclick opens data.hash.
 

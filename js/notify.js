@@ -1,10 +1,11 @@
 // Reminders (option 1: while the app is open or in the background — no server).
 // For house surgeons and PGs. Per device: switched on in Settings → Reminders (localStorage wm.notify).
-// Morning (from 8 AM) and evening (from 6 PM) summaries, once a day each; live alerts when someone else
+// Morning (from 8 AM) and evening (from 6 PM) summaries, once a day each; blood reservation for tomorrow's OT cases
+// at 11:00, 12:00 and 13:30 on the day the OT list is prepared; live alerts when someone else
 // adds a patient or writes Chief / Assistant orders. A tap on a notification opens that page (sw.js).
 const Notify = (() => {
   const KEY = 'wm.notify';
-  const DEF = { on: false, morning: true, evening: true, orders: true, admit: true };
+  const DEF = { on: false, morning: true, evening: true, orders: true, admit: true, blood: true };
   const supported = () => typeof Notification !== 'undefined';
   const read = () => { try { return { ...DEF, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { ...DEF }; } };
   const write = (p) => { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* private mode */ } };
@@ -74,6 +75,27 @@ const Notify = (() => {
     show('Still pending today', [parts.length ? `Open: ${parts.join(', ')}` : '', d ? `Not yet entered: ${d}` : ''].filter(Boolean).join('\n'), 'callus-evening', '#/ward');
   }
 
+  // ---- blood reservation: on the day the OT list is prepared (cases picked for tomorrow's list, or already
+  // posted for tomorrow), at 11:00, 12:00 and 13:30 — each within the hour after, once a day.
+  const BLOOD_SLOTS = [['blood1', 11 * 60], ['blood2', 12 * 60], ['blood3', 13 * 60 + 30]];
+  function otCasesTomorrow() {
+    const tom = typeof todayISO === 'function' ? todayISO(1) : '';
+    const ids = new Set();
+    try {
+      const d = JSON.parse(localStorage.getItem('wm.v1.otDraft') || 'null');
+      if (d && (d.date || tom) === tom) (d.selected || []).forEach((id) => ids.add(id));
+    } catch { /* no draft */ }
+    for (const [id, c] of Object.entries(Store.cases || {})) if (c.status === 'posted' && c.otDate === tom) ids.add(id);
+    return [...ids].map((id) => ({ id, ...(Store.cases[id] || {}) })).filter((c) => c.name);
+  }
+  function blood(slotLabel) {
+    const list = otCasesTomorrow();
+    if (!list.length) return false;
+    const lines = list.slice(0, 8).map((c, i) => `${i + 1}. ${String(c.name).toUpperCase()} — ${String(c.plan || c.diagnosis || '').toUpperCase().slice(0, 60)}`);
+    show(`Reserve blood for tomorrow's OT${slotLabel ? ` (${slotLabel})` : ''}`, `${list.length} case${list.length === 1 ? '' : 's'}:\n${lines.join('\n')}${list.length > 8 ? '\n…' : ''}`, 'callus-blood', '#/ot/list');
+    return true;
+  }
+
   // ---- once-a-day summaries (checked every minute while the app is running)
   const LAST = 'wm.notify.last';
   const lastGet = () => { try { return JSON.parse(localStorage.getItem(LAST) || '{}'); } catch { return {}; } };
@@ -85,6 +107,13 @@ const Notify = (() => {
     const l = lastGet();
     if (p.morning && h >= 8 && h < 14 && l.morning !== today()) { lastSet('morning'); morning(); }
     if (p.evening && h >= 18 && h < 23 && l.evening !== today()) { lastSet('evening'); evening(); }
+    if (p.blood) {
+      const now = new Date();
+      const m = now.getHours() * 60 + now.getMinutes();
+      BLOOD_SLOTS.forEach(([k, at], i) => {
+        if (m >= at && m < at + 60 && l[k] !== today() && otCasesTomorrow().length) { lastSet(k); blood(`${i + 1} of 3`); }
+      });
+    }
   }
 
   // ---- live alerts: someone else adds a patient or writes Chief / Assistant orders
@@ -122,5 +151,5 @@ const Notify = (() => {
 
   setInterval(tick, 60 * 1000);
   setTimeout(tick, 5000);
-  return { supported, prefs, set, enable, disable, granted, active, forMe, onChange, tick, morning, evening, show };
+  return { supported, prefs, set, enable, disable, granted, active, forMe, onChange, tick, morning, evening, blood, otCasesTomorrow, show };
 })();

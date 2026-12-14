@@ -4422,6 +4422,7 @@ const App = (() => {
         <div class="rem-opts">
           ${tick('morning', 'Morning summary (8 AM): what is due today — ESR / qCRP, FBS / PPBS, RFT, repeat CBC — and pending from earlier rounds')}
           ${tick('evening', 'Evening reminder (6 PM): investigations, opinions and to-dos still open')}
+          ${tick('blood', 'Reserve blood for tomorrow\'s OT cases — 11 AM, 12 PM and 1:30 PM on the day the OT list is prepared')}
           ${tick('orders', 'New Chief / Assistant orders written by someone else')}
           ${tick('admit', 'New patient added by someone else')}
         </div>
