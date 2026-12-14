@@ -1,0 +1,126 @@
+// Reminders (option 1: while the app is open or in the background — no server).
+// For house surgeons and PGs. Per device: switched on in Settings → Reminders (localStorage wm.notify).
+// Morning (from 8 AM) and evening (from 6 PM) summaries, once a day each; live alerts when someone else
+// adds a patient or writes Chief / Assistant orders. A tap on a notification opens that page (sw.js).
+const Notify = (() => {
+  const KEY = 'wm.notify';
+  const DEF = { on: false, morning: true, evening: true, orders: true, admit: true };
+  const supported = () => typeof Notification !== 'undefined';
+  const read = () => { try { return { ...DEF, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { ...DEF }; } };
+  const write = (p) => { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* private mode */ } };
+  const prefs = read;
+  const set = (k, v) => { const p = read(); p[k] = v; write(p); };
+  const granted = () => supported() && Notification.permission === 'granted';
+  const active = () => read().on && granted();
+
+  // Who gets them: house surgeons and PG-1/2/3 (and anyone on the local / test copy).
+  const forMe = () => (typeof Store !== 'undefined' && (Store.mode === 'local' || /HOUSE|PG/i.test(String(Store.myRole || ''))));
+
+  async function enable() {
+    if (!supported()) return 'unsupported';
+    let p = Notification.permission;
+    if (p === 'default') p = await Notification.requestPermission();
+    if (p !== 'granted') return p;
+    set('on', true);
+    show('Callus reminders are on', 'You will get the morning and evening ward summaries and new orders / admissions.', 'callus-on', '#/');
+    return 'granted';
+  }
+  const disable = () => set('on', false);
+
+  async function show(title, body, tag, hash) {
+    if (!granted()) return;
+    const opts = { body, tag, renotify: true, icon: 'assets/icons/icon-192.png', badge: 'assets/icons/icon-192.png', data: { hash: hash || '#/' } };
+    try {
+      const reg = await navigator.serviceWorker?.getRegistration();
+      if (reg?.showNotification) return reg.showNotification(title, opts);
+    } catch { /* fall back below */ }
+    try { new Notification(title, opts); } catch { /* iPhone only allows it through the service worker */ }
+  }
+
+  // ---- what is due / pending across the active cases
+  const today = () => (typeof todayISO === 'function' ? todayISO() : new Date().toISOString().slice(0, 10));
+  function wardState() {
+    const cases = Object.entries(Store.cases || {}).map(([id, c]) => ({ id, ...c }))
+      .filter((c) => ['preop', 'posted', 'postop'].includes(c.status || 'preop'));
+    const due = { inflam: 0, dm: 0, rft: 0, cbc: 0 };
+    let earlier = 0;
+    let inv = 0;
+    let ops = 0;
+    for (const c of cases) {
+      try { monitorDue(c, Store.meta.unitId).forEach((d) => { due[d.k] = (due[d.k] || 0) + 1; }); } catch { /* ignore */ }
+      try { earlier += earlierTodos(c).length; } catch { /* ignore */ }
+      inv += String(c.invTodo || '').split('\n').filter((l) => l.trim()).length;
+      ops += String(typeof opTodoText === 'function' ? opTodoText(c) : '').split('\n').filter((l) => l.trim()).length;
+    }
+    return { n: cases.length, due, earlier, inv, ops };
+  }
+  const dueLine = (due) => [due.inflam && `ESR / qCRP ${due.inflam}`, due.dm && `FBS / PPBS ${due.dm}`, due.rft && `RFT ${due.rft}`, due.cbc && `repeat CBC ${due.cbc}`].filter(Boolean).join(' · ');
+
+  function morning() {
+    const s = wardState();
+    const parts = [];
+    const d = dueLine(s.due);
+    if (d) parts.push(`Due today: ${d}`);
+    if (s.earlier) parts.push(`${s.earlier} pending from earlier rounds`);
+    show('Good morning — rounds', parts.length ? parts.join('\n') : `${s.n} patients in the wards. Nothing due today.`, 'callus-morning', '#/ward');
+  }
+  function evening() {
+    const s = wardState();
+    const parts = [];
+    if (s.inv) parts.push(`${s.inv} investigation${s.inv === 1 ? '' : 's'}`);
+    if (s.ops) parts.push(`${s.ops} opinion${s.ops === 1 ? '' : 's'} / to-do`);
+    const d = dueLine(s.due);
+    if (!parts.length && !d) return; // nothing left: no evening ping
+    show('Still pending today', [parts.length ? `Open: ${parts.join(', ')}` : '', d ? `Not yet entered: ${d}` : ''].filter(Boolean).join('\n'), 'callus-evening', '#/ward');
+  }
+
+  // ---- once-a-day summaries (checked every minute while the app is running)
+  const LAST = 'wm.notify.last';
+  const lastGet = () => { try { return JSON.parse(localStorage.getItem(LAST) || '{}'); } catch { return {}; } };
+  const lastSet = (k) => { const l = lastGet(); l[k] = today(); try { localStorage.setItem(LAST, JSON.stringify(l)); } catch { /* ignore */ } };
+  function tick() {
+    if (!active() || !forMe() || !Store.synced) return;
+    const p = read();
+    const h = new Date().getHours();
+    const l = lastGet();
+    if (p.morning && h >= 8 && h < 14 && l.morning !== today()) { lastSet('morning'); morning(); }
+    if (p.evening && h >= 18 && h < 23 && l.evening !== today()) { lastSet('evening'); evening(); }
+  }
+
+  // ---- live alerts: someone else adds a patient or writes Chief / Assistant orders
+  let seen = null; // { ids: Set, orders: {id: text} } — the first sync is the baseline (no alerts)
+  function onChange() {
+    if (typeof Store === 'undefined' || !Store.synced) return;
+    const cases = Store.cases || {};
+    if (!seen) {
+      seen = { ids: new Set(Object.keys(cases)), orders: Object.fromEntries(Object.entries(cases).map(([id, c]) => [id, c.orders || ''])) };
+      return;
+    }
+    const me = Store.who();
+    const p = read();
+    const on = active() && forMe();
+    for (const [id, c] of Object.entries(cases)) {
+      if (!seen.ids.has(id)) {
+        seen.ids.add(id);
+        seen.orders[id] = c.orders || '';
+        if (on && p.admit && c.createdBy && c.createdBy !== me && ['preop', 'posted', 'postop', undefined].includes(c.status)) {
+          show(`New patient: ${c.name || ''}`, [typeof ageSex === 'function' ? ageSex(c) : '', c.ward && `Ward ${c.ward}`, c.diagnosis].filter(Boolean).join(' · '), `callus-new-${id}`, `#/case/${id}`);
+        }
+        continue;
+      }
+      const o = c.orders || '';
+      if (o !== (seen.orders[id] || '')) {
+        const was = seen.orders[id] || '';
+        seen.orders[id] = o;
+        if (on && p.orders && o.trim() && c.updatedBy && c.updatedBy !== me) {
+          const added = o.split('\n').filter((l) => l.trim() && !was.split('\n').includes(l)).join('\n') || o;
+          show(`New orders: ${c.name || ''}`, added.slice(0, 300), `callus-orders-${id}`, `#/case/${id}`);
+        }
+      }
+    }
+  }
+
+  setInterval(tick, 60 * 1000);
+  setTimeout(tick, 5000);
+  return { supported, prefs, set, enable, disable, granted, active, forMe, onChange, tick, morning, evening, show };
+})();

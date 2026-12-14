@@ -2093,3 +2093,7 @@ html[data-ui="graphite"] .nb-workdone, html[data-ui="midnight"] .nb-workdone, ht
 html[data-ui="lavender"] .nb-workdone, html[data-ui="amoled"] .nb-workdone, html[data-ui="dos"] .nb-workdone { color: #6fd89a; background: rgba(60, 200, 110, .12); }
 /* ward status printout: today's work done under the patient, dark green */
 .pr-workdone td { color: #0f5a27 !important; background: #e8f5ec !important; font-weight: 700; font-size: 90%; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+/* Settings → Reminders */
+#reminders .rem-opts { display: flex; flex-direction: column; gap: .35rem; margin: .6rem 0; }
+#reminders .rem-opts label { display: flex; gap: .5rem; align-items: flex-start; }
+#reminders .rem-opts input { flex: none; margin-top: .25rem; }

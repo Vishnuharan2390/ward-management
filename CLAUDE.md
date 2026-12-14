@@ -112,6 +112,14 @@
   Posts give name/age/sex, IP, ward, mode, diagnosis, phone, address (saved to the case, NOT shown on the PPT page or slides), plan, treatment (Rx: / RX_LINE), written by = sender;
   "Professor:"/"DAOS:" lines that day fill the title slide; consolidation is counted if still empty.
 
+## Reminders (js/notify.js, Notify; Settings → Reminders, per phone in localStorage wm.notify)
+- For house surgeons and PG-1/2/3 (Notify.forMe: Store.myRole /HOUSE|PG/; local mode too). Browser notifications while the app is open or
+  in the background — no server (true push would need Blaze + a function). iPhone: only from the Home Screen icon.
+- Morning (8 AM–2 PM, once a day): due today (monitorDue: ESR/qCRP, FBS/PPBS, RFT, repeat CBC) + pending from earlier rounds.
+  Evening (6–11 PM, once): open investigations / opinions / to-dos + not-yet-entered dues (none → no ping). tick() every minute.
+- Live (Notify.onChange from onStoreChange; first sync = baseline): new case createdBy someone else; c.orders changed with updatedBy
+  someone else. Shown via the service worker (reg.showNotification); sw.js notificationclick opens data.hash.
+
 ## Implant suggestions (suggestImplantsFor in js/data.js)
 - Past OT lists (OT_HISTORY) first, then the implant database. IMPLANT_NOW rewrites old wording to the unit's current one
   (5-11 HOLED ASIAN DCP → 5-10 HOLED ASIAN DCP). Tibia nail sizes: 8,9,10 only.

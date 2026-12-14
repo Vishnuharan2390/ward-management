@@ -4404,6 +4404,46 @@ const App = (() => {
     const d = e.target;
     if (d?.classList?.contains('fold') && d.id) { if (d.open) foldOpen.add(d.id); else foldOpen.delete(d.id); }
   }, true);
+  // ---- Settings → Reminders (house surgeons and PGs; this phone only)
+  function remindersCard() {
+    if (!Notify.forMe()) return '';
+    const p = Notify.prefs();
+    const sup = Notify.supported();
+    const on = p.on && Notify.granted();
+    const denied = sup && Notification.permission === 'denied';
+    const tick = (k, label) => `<label class="small"><input type="checkbox" data-rem="${k}" ${p[k] ? 'checked' : ''} ${on ? '' : 'disabled'}> ${label}</label>`;
+    return `<div class="card" id="reminders">
+        <h3>Reminders</h3>
+        <p class="muted small">Notifications on this phone while Callus is open or in the background (not after it is fully closed).
+          On iPhone they work only when Callus is opened from the Home Screen (Safari → Share → Add to Home Screen).</p>
+        ${!sup ? '<p class="small warn-text">This browser can\'t show notifications. On iPhone, open Callus from the Home Screen icon.</p>'
+          : denied ? '<p class="small warn-text">Notifications are blocked for Callus. Allow them in the phone\'s Settings → Notifications → Callus, then come back.</p>'
+          : `<div class="row-between"><span><b>${on ? 'On' : 'Off'}</b></span><button type="button" class="btn small ${on ? '' : 'primary'}" id="rem-toggle">${on ? 'Turn off' : 'Turn on reminders'}</button></div>`}
+        <div class="rem-opts">
+          ${tick('morning', 'Morning summary (8 AM): what is due today — ESR / qCRP, FBS / PPBS, RFT, repeat CBC — and pending from earlier rounds')}
+          ${tick('evening', 'Evening reminder (6 PM): investigations, opinions and to-dos still open')}
+          ${tick('orders', 'New Chief / Assistant orders written by someone else')}
+          ${tick('admit', 'New patient added by someone else')}
+        </div>
+        ${on ? '<button type="button" class="btn small" id="rem-test">Send a test now</button>' : ''}
+      </div>`;
+  }
+  function remindersMount(el) {
+    const box = $('#reminders', el);
+    if (!box) return;
+    box.addEventListener('change', (e) => { const k = e.target.dataset.rem; if (k) Notify.set(k, e.target.checked); });
+    box.addEventListener('click', async (e) => {
+      if (e.target.id === 'rem-toggle') {
+        if (Notify.prefs().on && Notify.granted()) { Notify.disable(); toast('Reminders off on this phone'); }
+        else {
+          const r = await Notify.enable();
+          toast(r === 'granted' ? '✓ Reminders on' : r === 'denied' ? 'Notifications were not allowed' : 'This browser can\'t show notifications', 4000);
+        }
+        render();
+      } else if (e.target.id === 'rem-test') { Notify.morning(); toast('Test sent — the morning summary as it would look now'); }
+    });
+  }
+
   function implantSection() {
     const rules = Object.entries(Store.implants).map(([id, r]) => ({ ...r, id }))
       .sort((a, b) => (a.order ?? 999) - (b.order ?? 999) || (a.name || '').localeCompare(b.name || ''));
@@ -4582,6 +4622,8 @@ const App = (() => {
             .map(([k, l]) => `<button class="chip${(document.documentElement.dataset.ui || 'win98') === k ? ' on' : ''}" data-ui-pick="${k}">${l}</button>`).join('')}</div>
         </div>
 
+        ${remindersCard()}
+
         <form class="card form" id="meta">
           <fieldset><legend>Unit & letterhead (shared)</legend>
             ${Store.mode !== 'firebase'
@@ -4646,6 +4688,7 @@ const App = (() => {
     mount(el) {
       photoStoreMount(el);
       $('#prof', el).onchange = (e) => Store.setProfile({ [e.target.name]: e.target.value.trim() });
+      remindersMount(el);
       $('#look', el).addEventListener('click', (e) => {
         const k = e.target.closest('[data-ui-pick]')?.dataset.uiPick;
         if (!k) return;
@@ -6123,6 +6166,7 @@ const App = (() => {
 
   function onStoreChange() {
     if (Store.synced) { queueOffline(); tagSpecs(); syncSchemeNow(); }
+    try { Notify.onChange(); } catch { /* reminders are optional */ }
     updatesChanged();
     const gateNeeded = Store.mode === 'firebase' && Store.status !== 'ok';
     if (gateNeeded !== (current?.view === Gate)) {

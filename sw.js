@@ -1,7 +1,7 @@
 // Offline cache for the app shell. Bump VERSION with each release so phones
 // pick up the new files; data never goes through here (it lives in the
 // browser's storage or Firestore).
-const VERSION = 'v254';
+const VERSION = 'v255';
 const CACHE = 'preop-ward-' + VERSION;
 const SHELL = [
   './',
@@ -41,6 +41,7 @@ const SHELL = [
   'js/report-ocr.js',
   'js/bed-arrange.js',
   'js/voice.js',
+  'js/notify.js',
   'js/app.js',
   'js/update.js',
   'assets/letterhead.jpg',
@@ -62,6 +63,17 @@ self.addEventListener('activate', (e) => {
       .then((keys) => Promise.all(keys.filter((k) => k.startsWith('preop-ward-') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
+});
+
+// Reminders (js/notify.js): a tap opens the app on that page.
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const hash = e.notification.data?.hash || '#/';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+    const w = list[0];
+    if (w) { w.navigate ? w.navigate(new URL(hash, w.url).href).catch(() => {}) : null; return w.focus(); }
+    return self.clients.openWindow('./' + hash);
+  }));
 });
 
 // Same-origin files: network first so updates show up, cache when offline.
