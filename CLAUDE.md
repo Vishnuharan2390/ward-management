@@ -119,6 +119,8 @@
   Evening (6–11 PM, once): open investigations / opinions / to-dos + not-yet-entered dues (none → no ping). tick() every minute.
 - Blood reservation (pref blood): 11:00, 12:00, 13:30 (each within the next hour, once a day) when there are OT cases for tomorrow —
   the OT list draft's selected cases (localStorage wm.v1.otDraft, date = tomorrow) or cases posted with otDate = tomorrow. Opens #/ot/list.
+- Pre-op radiographs (pref xray): 14:30, 16:00, 18:00 the same OT-list day (same otCasesTomorrow), stops once sent — the last
+  "WhatsApp pre-op radiographs" step or the Pre-op imaging PDF sets localStorage wm.v1.xrSent = today.
 - Live (Notify.onChange from onStoreChange; first sync = baseline): new case createdBy someone else; c.orders changed with updatedBy
   someone else. Shown via the service worker (reg.showNotification); sw.js notificationclick opens data.hash.
 

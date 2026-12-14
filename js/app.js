@@ -2948,7 +2948,7 @@ const App = (() => {
           $('#ot-xr-wa').textContent = otXrLabel();
           if (st.files) Share.sendWithFiles(st.text, st.files); else Share.send(st.text);
           if (otXrShare) toast(`Next: ${otXrShare.steps[otXrShare.i].say} — tap the button again after sending.`, 5000);
-          else toast('All cases sent.', 3000);
+          else { toast('All cases sent.', 3000); try { localStorage.setItem('wm.v1.xrSent', todayISO()); } catch { /* ignore */ } }
           return;
         }
         const btn = $('#ot-xr-wa');
@@ -3016,6 +3016,7 @@ const App = (() => {
         toast('Collecting X-rays, CT and MRI…', 8000);
         keepRecord('otxray', { key: dd.date, title: `OT list X-rays — ${fmtDate(dd.date)}`, cases, args: [cases, dd] });
         await otXrays(cases, dd);
+        try { localStorage.setItem('wm.v1.xrSent', todayISO()); } catch { /* ignore */ }
       };
     },
   };
@@ -4423,6 +4424,7 @@ const App = (() => {
           ${tick('morning', 'Morning summary (8 AM): what is due today — ESR / qCRP, FBS / PPBS, RFT, repeat CBC — and pending from earlier rounds')}
           ${tick('evening', 'Evening reminder (6 PM): investigations, opinions and to-dos still open')}
           ${tick('blood', 'Reserve blood for tomorrow\'s OT cases — 11 AM, 12 PM and 1:30 PM on the day the OT list is prepared')}
+          ${tick('xray', 'Send pre-op radiographs to the group — 2:30 PM, 4 PM and 6 PM the same day, until sent from the app')}
           ${tick('orders', 'New Chief / Assistant orders written by someone else')}
           ${tick('admit', 'New patient added by someone else')}
         </div>
