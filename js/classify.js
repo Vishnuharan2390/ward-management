@@ -283,6 +283,7 @@ const Classify = (() => {
   const CERV_RE = /CERVICAL|\bC[1-7]\b|ODONTOID|\bDENS\b|HANGMAN|ATLAS|JEFFERSON/;
   const UPPER_C = /ODONTOID|\bDENS\b|HANGMAN|ATLAS|JEFFERSON/;
   const isSpine = (c) => SPINE_RE.test(String(c.diagnosis || '').toUpperCase());
+  const spineInjury = (c) => { const D = String(c.diagnosis || '').toUpperCase(); return isSpine(c) && /FRACTURE|BURST|WEDGE|COMPRESSION FRACTURE|DISLOCATION|CHANCE|INJURY|TRAUMA|SCI\b/.test(D) && !/PIVD|DISC|STENOSIS|LISTHESIS|POTT|SPONDYLO|METASTA|TUBERC/.test(D); };
   function applicable(c) {
     const D = String(c.diagnosis || '').toUpperCase();
     const all = `${D} ${String(c.plan || '').toUpperCase()} ${String(c.procedureDone || '').toUpperCase()}`;
@@ -377,7 +378,7 @@ const Classify = (() => {
     // spine: ASIA chart for every spine case + a disability index; injury classifications / scores
     if (spine) {
       const cerv = CERV_RE.test(D);
-      const injury = /FRACTURE|BURST|WEDGE|COMPRESSION FRACTURE|DISLOCATION|CHANCE|INJURY|TRAUMA|SCI\b/.test(D) && !/PIVD|DISC|STENOSIS|LISTHESIS|POTT|SPONDYLO|METASTA|TUBERC/.test(D);
+      const injury = spineInjury(c);
       add('asia');
       if (injury || /PARAPLEG|QUADRIPLEG|TETRAPLEG|POTT|CORD/.test(D)) add('frankel');
       if (/ODONTOID|\bDENS\b/.test(D)) add('odontoid');
@@ -400,7 +401,50 @@ const Classify = (() => {
   const KEY = { C5: 'Elbow flexors', C6: 'Wrist extensors', C7: 'Elbow extensors', C8: 'Finger flexors', T1: 'Finger abductors', L2: 'Hip flexors', L3: 'Knee extensors', L4: 'Ankle dorsiflexors', L5: 'Long toe extensors', S1: 'Ankle plantar flexors' };
   const UE = ['C5', 'C6', 'C7', 'C8', 'T1'];
   const LE = ['L2', 'L3', 'L4', 'L5', 'S1'];
-  const WHEN = ['Admission', 'Pre-op', 'Post-op', 'Discharge', 'Follow-up'];
+  // ISNCSCI key sensory points (where to test LT / PP for each dermatome) and the key muscle tests
+  const DERM = {
+    C2: 'At least 1 cm lateral to the occipital protuberance (or 3 cm behind the ear)', C3: 'Supraclavicular fossa (behind the clavicle), midclavicular line',
+    C4: 'Over the acromioclavicular joint', C5: 'Lateral (radial) side of the antecubital fossa, just above the elbow crease',
+    C6: 'Thumb — dorsal surface, proximal phalanx', C7: 'Middle finger — dorsal surface, proximal phalanx', C8: 'Little finger — dorsal surface, proximal phalanx',
+    T1: 'Medial (ulnar) side of the antecubital fossa, just above the medial epicondyle', T2: 'Apex of the axilla',
+    T3: 'Midclavicular line, 3rd intercostal space', T4: 'Midclavicular line, 4th intercostal space — nipple line', T5: 'Midclavicular line, 5th intercostal space (midway T4–T6)',
+    T6: 'Midclavicular line, level of the xiphisternum', T7: 'Midclavicular line, midway between T6 and T8', T8: 'Midclavicular line, midway between T6 and T10',
+    T9: 'Midclavicular line, midway between T8 and T10', T10: 'Midclavicular line, at the umbilicus', T11: 'Midclavicular line, midway between T10 and T12',
+    T12: 'Midclavicular line, midpoint of the inguinal ligament', L1: 'Half the distance between T12 and L2 (upper anterior thigh)',
+    L2: 'Anteromedial thigh, midway between the midpoint of the inguinal ligament and the medial femoral condyle', L3: 'Medial femoral condyle, just above the knee',
+    L4: 'Medial malleolus', L5: 'Dorsum of the foot at the 3rd metatarsophalangeal joint', S1: 'Lateral heel (calcaneus)', S2: 'Popliteal fossa, in the midline',
+    S3: 'Ischial tuberosity or infragluteal fold', 'S4-5': 'Perianal, less than 1 cm lateral to the mucocutaneous junction (one level)',
+  };
+  const MYO = { C5: 'Biceps / brachialis — flex the elbow', C6: 'ECRL / ECRB — extend the wrist', C7: 'Triceps — extend the elbow', C8: 'FDP to the middle finger — flex the DIP',
+    T1: 'Abductor digiti minimi — abduct the little finger', L2: 'Iliopsoas — flex the hip', L3: 'Quadriceps — extend the knee', L4: 'Tibialis anterior — dorsiflex the ankle',
+    L5: 'EHL — extend the great toe', S1: 'Gastrocnemius / soleus — plantar flex the ankle' };
+  function dermOpen(focus) {
+    const m = $('#modal');
+    m.innerHTML = `<div class="sheet card derm-sheet">
+      <div class="row-between"><h3>📍 Dermatomes &amp; key muscles</h3><button type="button" class="icon" data-close>✕</button></div>
+      <p class="muted small">ISNCSCI key sensory points — test light touch and pin prick here, both sides. Landmarks: <b>T4 nipple · T10 umbilicus · T12 inguinal ligament</b>.</p>
+      <div class="derm-jump">${LEVELS.map((l) => `<button type="button" class="chip${l === focus ? ' on' : ''}" data-derm-go="${l}">${l}</button>`).join('')}</div>
+      <div class="derm-list">${LEVELS.map((l) => `<div class="derm-row${l === focus ? ' on' : ''}" id="derm-${l}">
+        <b>${l}</b><div><div>${esc(DERM[l])}</div>${MYO[l] ? `<div class="derm-myo">Key muscle: ${esc(MYO[l])}</div>` : ''}</div></div>`).join('')}</div>
+      <div class="form-actions"><button type="button" class="btn" data-close>Close</button></div>
+    </div>`;
+    m.hidden = false;
+    m.classList.add('sheet-wrap');
+    const go = (l) => {
+      $$('.derm-row, [data-derm-go]', m).forEach((x) => x.classList.toggle('on', x.id === `derm-${l}` || x.dataset.dermGo === l));
+      const row = $(`#derm-${CSS.escape(l)}`, m);
+      const list = $('.derm-list', m);
+      if (row && list) list.scrollTop = row.offsetTop - list.offsetTop - list.clientHeight / 2 + row.clientHeight / 2;
+    };
+    m.onclick = (e) => {
+      const g = e.target.closest('[data-derm-go]');
+      if (g) return go(g.dataset.dermGo);
+      if (e.target === m || e.target.closest('[data-close]')) { m.hidden = true; m.classList.remove('sheet-wrap'); m.innerHTML = ''; }
+    };
+    if (focus) setTimeout(() => go(focus), 50);
+  }
+
+  const WHEN = ['Admission', 'Day 3 (spinal shock over)', 'Pre-op', 'Post-op (immediate)', 'Post-op', 'Discharge', 'Follow-up'];
   const num = (v) => (v === '' || v == null || /NT/i.test(v) ? null : +v);
   const sensOK = (s, l) => (num(s.lt[l]) ?? 2) === 2 && (num(s.pp[l]) ?? 2) === 2; // NT counted as normal
   function asiaCalc(ex) {
@@ -472,19 +516,31 @@ const Classify = (() => {
   const asiaList = (c) => Object.entries(c.asia || {}).map(([id, e]) => ({ id, ...e })).sort((a, b) => String(a.date).localeCompare(String(b.date)) || (a.at || 0) - (b.at || 0));
   const operatedOnDate = (c) => c.surgeryDate || (c.procedureDone ? c.otDate : '') || '';
 
+  // ---- ASIA exams due: on admission; day 3 (spinal shock over — spine injuries); immediately after surgery
+  const plusDays = (iso, n) => { const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+  function asiaDue(c) {
+    if (/discharged/.test(c.status || '')) return [];
+    const ex = asiaList(c);
+    const today = todayISO();
+    const out = [];
+    if (!ex.length) out.push({ when: 'Admission', say: 'ASIA chart — admission' });
+    if (spineInjury(c) && c.doa) {
+      const d3 = plusDays(c.doa, 3);
+      if (today >= d3 && !ex.some((e) => e.date >= d3 || /^Day 3/.test(e.when || ''))) out.push({ when: 'Day 3 (spinal shock over)', say: 'ASIA chart — day 3 (spinal shock)' });
+    }
+    const op = operatedOnDate(c);
+    if (op && op <= today && !ex.some((e) => e.date >= op)) out.push({ when: 'Post-op (immediate)', say: 'ASIA chart — immediate post-op' });
+    return out;
+  }
+
   // ---- what is still to do ------------------------------------------------------------------------------
   function pending(c) {
     return applicable(c).filter((k) => {
-      if (k === 'asia') {
-        const ex = asiaList(c);
-        if (!ex.length) return true;
-        const op = operatedOnDate(c);
-        return !!(op && op <= todayISO() && !ex.some((e) => e.date >= op));
-      }
+      if (k === 'asia') return asiaDue(c).length > 0;
       return !c.classif?.[k] && !DEF[k].later;
     });
   }
-  const pendLabel = (c, k) => (k === 'asia' && asiaList(c).length ? 'Post-op ASIA chart' : DEF[k].n);
+  const pendLabel = (c, k) => (k === 'asia' ? (asiaDue(c).map((d) => d.say).join(' + ') || DEF.asia.n) : DEF[k].n);
 
   function summary(c) {
     const parts = Object.entries(c.classif || {}).filter(([k]) => DEF[k]).map(([k, v]) => `${DEF[k].n}: ${v.say || v.v}`);
@@ -508,7 +564,7 @@ const Classify = (() => {
         <button type="button" class="btn small${d ? '' : ' primary'}" data-cls-open="${k}" data-cls-case="${c.id}">${d ? 'Change' : DEF[k].type === 'pick' || DEF[k].type === 'parts' ? 'Classify' : 'Score'}</button></div>`;
     };
     const asia = keys.includes('asia') || ex.length ? `<div class="cls-asia"><div class="cls-row${pend.includes('asia') ? '' : ' done'}"><span class="cls-n">ASIA chart (ISNCSCI)</span>
-        ${pend.includes('asia') ? `<span class="muted small">${ex.length ? 'post-op exam due' : 'not yet'}</span>` : ''}
+        ${pend.includes('asia') ? `<span class="muted small warn-text">due: ${esc(asiaDue(c).map((d) => d.when.replace(/ \(.*/, '').toLowerCase()).join(', '))}</span>` : ''}
         <a class="btn small${pend.includes('asia') ? ' primary' : ''}" href="#/asia/${c.id}">+ ${ex.length ? 'New exam' : 'Fill ASIA chart'}</a>
         <button type="button" class="btn small" data-asia-print="${c.id}" data-ex="${esc(ex.length ? ex[ex.length - 1].id : '')}">🖨</button></div>
         ${ex.map((e) => `<a class="cls-ex" href="#/asia/${c.id}/${e.id}"><b>${esc(e.when || 'Exam')}</b> ${esc(fmtDate(e.date))} — ${esc(e.res ? asiaSay(e.res) : '')}</a>`).join('')}</div>` : '';
@@ -741,10 +797,11 @@ const Classify = (() => {
       if (old) st.ex = JSON.parse(JSON.stringify(old));
       else {
         const prev = asiaList(c).pop();
-        const op = operatedOnDate(c);
-        st.ex = prev ? { R: JSON.parse(JSON.stringify(prev.R || {})), L: JSON.parse(JSON.stringify(prev.L || {})), vac: prev.vac, dap: prev.dap } : { R: { m: {}, lt: {}, pp: {} }, L: { m: {}, lt: {}, pp: {} }, vac: '', dap: '' };
+        st.ex = prev ? { R: JSON.parse(JSON.stringify(prev.R || {})), L: JSON.parse(JSON.stringify(prev.L || {})), vac: prev.vac, dap: prev.dap, bcr: prev.bcr } : { R: { m: {}, lt: {}, pp: {} }, L: { m: {}, lt: {}, pp: {} }, vac: '', dap: '', bcr: '' };
         st.ex.date = todayISO();
-        st.ex.when = !prev ? (op && op <= todayISO() ? 'Post-op' : 'Admission') : op && op <= todayISO() && prev.date < op ? 'Post-op' : 'Follow-up';
+        // the exam that is due (the latest of them, when several are overdue)
+        const due = asiaDue({ id: caseId, ...c });
+        st.ex.when = due.length ? due[due.length - 1].when : 'Follow-up';
         st.copied = !!prev;
       }
       ['R', 'L'].forEach((k) => { st.ex[k] = st.ex[k] || {}; ['m', 'lt', 'pp'].forEach((x) => { st.ex[k][x] = st.ex[k][x] || {}; }); });
@@ -772,13 +829,14 @@ const Classify = (() => {
         </dl>
         ${r.nt ? '<p class="small warn-text">Some boxes are NT (not testable) — they are counted as normal; check the levels.</p>' : ''}
         ${!st.ex.vac || !st.ex.dap ? '<p class="small warn-text">Fill VAC and DAP — the AIS grade depends on them.</p>' : ''}
+        ${st.ex.bcr === 'Absent' ? '<p class="small warn-text">Bulbocavernosus reflex absent — may still be in spinal shock; the AIS grade can change. Repeat once it returns.</p>' : ''}
       </div>`;
     };
     return {
       render() {
         const c = load();
         if (!c) return '<div class="empty">Case not found.</div>';
-        const yn = (name) => ['Yes', 'No'].map((v) => `<button type="button" class="seg${st.ex[name] === v ? ' on' : ''}" data-yn="${name}" data-val="${v}">${v}</button>`).join('');
+        const yn = (name, vals = ['Yes', 'No']) => vals.map((v) => `<button type="button" class="seg${st.ex[name] === v ? ' on' : ''}" data-yn="${name}" data-val="${v}">${v}</button>`).join('');
         return `<div class="asia-page">
           <div class="card">
             <div class="row-between"><div><h2>ASIA chart <span class="muted small">ISNCSCI</span></h2>
@@ -794,8 +852,9 @@ const Classify = (() => {
               <select id="as-side"><option value="RL">both sides</option><option value="R">right</option><option value="L">left</option></select>
               <button type="button" class="btn small" id="as-fill">Fill: normal above, absent below</button>
               <button type="button" class="btn small" id="as-norm">All normal</button>
+              <button type="button" class="btn small" id="as-derm">📍 Dermatomes</button>
             </div>
-            <p class="muted small">Motor 0 – 5 · sensation 0 absent, 1 altered, 2 normal · NT not testable. Motor only at the key levels.</p>
+            <p class="muted small">Motor 0 – 5 · sensation 0 absent, 1 altered, 2 normal · NT not testable. Motor only at the key levels. Tap a level (C5, T10…) to see where to test it.</p>
           </div>
           <div class="card asia-grid-wrap">
             <table class="asia-grid">
@@ -803,13 +862,15 @@ const Classify = (() => {
                 <tr><th title="Motor">Mot</th><th title="Light touch">LT</th><th title="Pin prick">PP</th><th>Level</th><th>LT</th><th>PP</th><th>Mot</th></tr></thead>
               <tbody>${LEVELS.map((l) => `<tr${KEY[l] ? ' class="key"' : ''}>
                 ${KEY[l] ? cell('R', 'm', l) : '<td></td>'}${cell('R', 'lt', l)}${cell('R', 'pp', l)}
-                <th class="lv">${l}${KEY[l] ? `<small>${esc(KEY[l])}</small>` : ''}</th>
+                <th class="lv" data-derm="${l}" title="Where to test ${l}">${l}${KEY[l] ? `<small>${esc(KEY[l])}</small>` : ''}</th>
                 ${cell('L', 'lt', l)}${cell('L', 'pp', l)}${KEY[l] ? cell('L', 'm', l) : '<td></td>'}</tr>`).join('')}</tbody>
             </table>
           </div>
           <div class="card">
             <div class="asia-yn"><span>VAC — voluntary anal contraction</span><span class="rd-seg">${yn('vac')}</span></div>
             <div class="asia-yn"><span>DAP — deep anal pressure</span><span class="rd-seg">${yn('dap')}</span></div>
+            <div class="asia-yn"><span>Bulbocavernosus reflex <span class="muted small">(back = spinal shock over)</span></span><span class="rd-seg">${yn('bcr', ['Present', 'Absent'])}</span></div>
+
             <label>Notes<textarea id="as-note" rows="2" placeholder="e.g. non-key muscles, reflexes, priapism">${esc(st.ex.note || '')}</textarea></label>
           </div>
           <div class="card" id="as-res">${resultHTML()}</div>
@@ -842,7 +903,10 @@ const Classify = (() => {
           }
         });
         el.addEventListener('focusin', (e) => { const i = e.target.closest('[data-a]'); if (i) i.select(); });
+        $('#as-derm', el).onclick = () => dermOpen();
         el.addEventListener('click', (e) => {
+          const lv = e.target.closest('[data-derm]');
+          if (lv) { dermOpen(lv.dataset.derm); return; }
           const b = e.target.closest('[data-yn]');
           if (!b) return;
           st.ex[b.dataset.yn] = b.dataset.val;
@@ -870,13 +934,13 @@ const Classify = (() => {
           upd();
         };
         $('#as-fill', el).onclick = () => fill($('#as-lvl', el).value, $('#as-side', el).value.split(''));
-        $('#as-norm', el).onclick = () => { fill(null, ['R', 'L']); st.ex.vac = 'Yes'; st.ex.dap = 'Yes'; $$('[data-yn]', el).forEach((x) => x.classList.toggle('on', x.dataset.val === 'Yes')); upd(); };
+        $('#as-norm', el).onclick = () => { fill(null, ['R', 'L']); st.ex.vac = 'Yes'; st.ex.dap = 'Yes'; st.ex.bcr = 'Present'; $$('[data-yn]', el).forEach((x) => x.classList.toggle('on', /^(Yes|Present)$/.test(x.dataset.val))); upd(); };
         $('#as-save', el).onclick = () => {
           const filled = ['R', 'L'].some((k) => Object.values(st.ex[k].lt).some((v) => v !== '') || Object.values(st.ex[k].m).some((v) => v !== ''));
           if (!filled) return toast('Fill the chart first');
           const res = asiaCalc(st.ex);
           const id = exId && Store.cases[caseId].asia?.[exId] ? exId : uid();
-          const doc = { date: st.ex.date || todayISO(), when: st.ex.when || 'Admission', R: st.ex.R, L: st.ex.L, vac: st.ex.vac || '', dap: st.ex.dap || '', note: st.ex.note || '',
+          const doc = { date: st.ex.date || todayISO(), when: st.ex.when || 'Admission', R: st.ex.R, L: st.ex.L, vac: st.ex.vac || '', dap: st.ex.dap || '', bcr: st.ex.bcr || '', note: st.ex.note || '',
             res: { ais: res.ais, nli: res.nli, uems: res.uems, lems: res.lems, lt: res.R.lt + res.L.lt, pp: res.R.pp + res.L.pp, sl: `${res.R.sl}/${res.L.sl}`, ml: `${res.R.ml}/${res.L.ml}` },
             at: Date.now(), by: Store.who() };
           Store.patch('cases', caseId, { [`asia.${id}`]: doc });
@@ -895,5 +959,5 @@ const Classify = (() => {
     };
   }
 
-  return { DEF, GROUPS, applicable, pending, summary, cardHTML, nudgeHTML, open, ask, asiaView, asiaCalc, isSpine, LEVELS, KEY };
+  return { DEF, GROUPS, DERM, MYO, dermOpen, asiaDue, spineInjury, applicable, pending, summary, cardHTML, nudgeHTML, open, ask, asiaView, asiaCalc, isSpine, LEVELS, KEY };
 })();

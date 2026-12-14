@@ -282,8 +282,11 @@
   function, MEPS, Lysholm, Tegner, Constant, AOFAS, Gartland & Werley, Flynn) are listed under "Outcome scores" and never nagged for.
 - ASIA (ISNCSCI) page #/asia/<case>[/<exam>] (not live): 28 levels × R/L motor (key levels) / LT / PP, VAC, DAP, "normal above, absent
   below" fill; asiaCalc → sensory / motor levels, NLI, UEMS / LEMS, LT / PP totals, AIS A–E, ZPP (A). NT counted as normal (warned).
-  c.asia.<id> = {date, when, R, L, vac, dap, note, res, at, by}; a new exam starts from the last one. Post-op exam due when operated
-  and no exam dated on/after the surgery date.
+  c.asia.<id> = {date, when, R, L, vac, dap, bcr, note, res, at, by}; a new exam starts from the last one.
+- ASIA schedule (asiaDue): admission (no exam yet); day 3 = spinal shock over (spine injuries only — spineInjury; due from DOA + 3
+  until an exam dated ≥ DOA + 3 or marked "Day 3"); immediate post-op (operated, no exam on/after the surgery date). Not for discharged.
+  The new exam's "Exam" defaults to the due one. Bulbocavernosus reflex (bcr Present/Absent) — absent = warning, maybe still in shock.
+- "📍 Dermatomes" (dermOpen): ISNCSCI key sensory points (DERM) + key muscle tests (MYO); tapping a level label in the grid opens it there.
 - Printable forms (js/forms-pdf.js, FormsPdf, jsPDF A4; handed over via window.wmOfferFile = offerFile from app.js): FormsPdf.odi(c, answers?, date?)
   — the ODI sheet with name/age/sex, IP, diagnosis, blank boxes or ticked answers + score (ODI sheet → "🖨 Printable form");
   FormsPdf.asia(c, exam|null) — ISNCSCI grid (grey = no key muscle), red for abnormal, totals, key, VAC/DAP, classification, AIS box

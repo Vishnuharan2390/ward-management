@@ -245,7 +245,7 @@ const FormsPdf = (() => {
     panel('MOTOR (key muscles)', ['0 total paralysis', '1 palpable / visible contraction', '2 active movement, gravity eliminated', '3 active movement against gravity', '4 against some resistance', '5 normal (full resistance)', 'NT not testable'], 29);
     panel('SENSORY (LT = light touch, PP = pin prick)', ['0 absent', '1 altered (impaired / hypersensitive)', '2 normal', 'NT not testable'], 19);
     const yn = (k) => (ex && ex[k] ? up(ex[k]) : 'YES / NO');
-    panel('ANORECTAL', [`VAC (voluntary anal contraction): ${yn('vac')}`, `DAP (deep anal pressure): ${yn('dap')}`], 13);
+    panel('ANORECTAL', [`VAC (voluntary anal contraction): ${yn('vac')}`, `DAP (deep anal pressure): ${yn('dap')}`, `Bulbocavernosus reflex: ${ex?.bcr ? up(ex.bcr) : 'PRESENT / ABSENT'}`], 16);
     const res = r ? [
       `Sensory level  R ${r.R.sl}   L ${r.L.sl}`,
       `Motor level  R ${r.R.ml}   L ${r.L.ml}`,

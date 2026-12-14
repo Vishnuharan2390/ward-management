@@ -2150,3 +2150,11 @@ html[data-ui="lavender"] .nb-workdone, html[data-ui="amoled"] .nb-workdone, html
 .cls-add { display: block; margin-top: .7rem; }
 .cls-sheet .cls-num { margin: .3rem 0; }
 .cls-sheet .cls-num input { max-width: 7rem; }
+.asia-grid th.lv[data-derm] { cursor: pointer; }
+.derm-jump { display: flex; flex-wrap: wrap; gap: .25rem; margin: .4rem 0; }
+.derm-jump .chip { padding: .2rem .45rem; font-size: .78rem; }
+.derm-jump .chip.on { background: var(--ok); color: #fff; }
+.derm-list { max-height: 55vh; overflow: auto; border: 1px solid var(--line, #ccd); border-radius: 8px; }
+.derm-row { display: grid; grid-template-columns: 3.2rem 1fr; gap: .4rem; padding: .45rem .6rem; border-bottom: 1px solid var(--line, #dde); font-size: .92rem; }
+.derm-row.on { background: color-mix(in srgb, var(--ok) 18%, transparent); }
+.derm-myo { font-size: .82rem; opacity: .8; margin-top: .15rem; }
