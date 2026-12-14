@@ -32,7 +32,7 @@ const Classify = (() => {
     letournel: P('Judet–Letournel (acetabulum)', [['PW', 'Posterior wall'], ['PC', 'Posterior column'], ['AW', 'Anterior wall'], ['AC', 'Anterior column'], ['T', 'Transverse'], ['PC+PW', 'Posterior column + posterior wall'], ['T+PW', 'Transverse + posterior wall'], ['T-type', 'T-shaped'], ['A+PHT', 'Anterior column / wall + posterior hemitransverse'], ['BC', 'Both column']]),
     garden: P('Garden (neck of femur)', [['I', 'Incomplete / valgus impacted'], ['II', 'Complete, undisplaced'], ['III', 'Complete, partially displaced'], ['IV', 'Complete, fully displaced']]),
     pauwels: P('Pauwels (neck of femur)', [['I', '< 30° to the horizontal'], ['II', '30–50°'], ['III', '> 50° (vertical, shear)']]),
-    evans: P('Evans–Jensen (intertrochanteric)', [['I', '2-part, undisplaced'], ['II', '2-part, displaced'], ['III', '3-part, greater trochanter fragment'], ['IV', '3-part, lesser trochanter fragment'], ['V', '4-part (both trochanters)'], ['R', 'Reverse oblique']]),
+    evans: P('Evans–Jensen (Jensen modification)', [['I', '2-part, undisplaced'], ['II', '2-part, displaced'], ['III', '3-part, greater trochanter fragment'], ['IV', '3-part, lesser trochanter fragment'], ['V', '4-part (both trochanters)'], ['R', 'Reverse oblique']]),
     ao31a: P('AO/OTA 31A (trochanteric)', [['A1', 'Simple pertrochanteric (lateral wall intact)'], ['A2', 'Multifragmentary, lateral wall incompetent (≤ 20.5 mm)'], ['A3', 'Intertrochanteric (reverse oblique / transverse)']]),
     seinsheimer: P('Seinsheimer (subtrochanteric)', [['I', 'Undisplaced (< 2 mm)'], ['IIA', '2-part transverse'], ['IIB', '2-part spiral, LT with proximal fragment'], ['IIC', '2-part spiral, LT with distal fragment'], ['IIIA', '3-part spiral, LT separate'], ['IIIB', '3-part spiral, lateral butterfly'], ['IV', 'Comminuted (≥ 4 fragments)'], ['V', 'Subtrochanteric–intertrochanteric']]),
     russellTaylor: P('Russell–Taylor (subtrochanteric)', [['IA', 'Piriformis fossa intact, LT attached'], ['IB', 'Piriformis fossa intact, LT detached'], ['IIA', 'Piriformis fossa involved, LT attached'], ['IIB', 'Piriformis fossa involved, LT detached']]),
@@ -48,7 +48,10 @@ const Classify = (() => {
     ao42: P('AO/OTA 42 (tibia shaft)', AO_SHAFT),
     ruedi: P('Rüedi–Allgöwer (pilon)', [['I', 'Undisplaced articular split'], ['II', 'Displaced articular, little comminution'], ['III', 'Comminuted, impacted articular surface']]),
     weber: P('Danis–Weber (ankle)', [['A', 'Fibula below the syndesmosis'], ['B', 'At the syndesmosis'], ['C', 'Above the syndesmosis']]),
-    laugeHansen: P('Lauge-Hansen (ankle)', [['SA I', 'Supination–adduction: transverse lateral malleolus'], ['SA II', '+ vertical medial malleolus'], ['SER II', 'Supination–external rotation: + short oblique fibula'], ['SER III', '+ posterior malleolus'], ['SER IV', '+ medial malleolus / deltoid'], ['PA III', 'Pronation–abduction: + comminuted fibula at the joint'], ['PER III', 'Pronation–external rotation: high fibula'], ['PER IV', '+ posterior malleolus']]),
+    laugeHansen: P('Lauge-Hansen (ankle)', [['SA I', 'Supination–adduction: transverse avulsion of the lateral malleolus / LCL tear'], ['SA II', '+ vertical medial malleolus'],
+      ['SER I', 'Supination–external rotation: AITFL tear'], ['SER II', '+ short oblique (spiral) fibula at the syndesmosis'], ['SER III', '+ PITFL tear / posterior malleolus'], ['SER IV', '+ medial malleolus / deltoid'],
+      ['PA I', 'Pronation–abduction: medial malleolus / deltoid'], ['PA II', '+ syndesmotic ligaments / posterior malleolus'], ['PA III', '+ comminuted (bending) fibula at the joint'],
+      ['PER I', 'Pronation–external rotation: medial malleolus / deltoid'], ['PER II', '+ AITFL'], ['PER III', '+ high fibula (above the syndesmosis)'], ['PER IV', '+ PITFL / posterior malleolus']]),
     sanders: P('Sanders (calcaneum, CT)', [['I', 'Undisplaced (< 2 mm)'], ['IIA', '2-part, lateral line'], ['IIB', '2-part, central line'], ['IIC', '2-part, medial line'], ['III', '3-part (depressed central fragment)'], ['IV', '4-part, highly comminuted']]),
     essex: P('Essex-Lopresti (calcaneum)', [['Tongue type', ''], ['Joint depression', '']]),
     bohler: { n: "Böhler's angle", type: 'measure', unit: '°', say: (x) => (x < 20 ? 'reduced (normal 20–40°)' : x > 40 ? 'above normal' : 'normal (20–40°)') },
@@ -140,12 +143,134 @@ const Classify = (() => {
       say: (pc) => `${pc}% — ${pc <= 20 ? 'minimal' : pc <= 40 ? 'moderate' : pc <= 60 ? 'severe' : pc <= 80 ? 'crippled' : 'bed-bound'} disability` },
     ndi: { n: 'Neck Disability Index (NDI)', type: 'index', items: ['Pain intensity', 'Personal care', 'Lifting', 'Reading', 'Headaches', 'Concentration', 'Work', 'Driving', 'Sleeping', 'Recreation'],
       say: (pc, raw) => `${raw} / 50 (${pc}%) — ${raw <= 4 ? 'no' : raw <= 14 ? 'mild' : raw <= 24 ? 'moderate' : raw <= 34 ? 'severe' : 'complete'} disability` },
+    // ---- more textbook classifications (Campbell, Rockwood, Apley, Maheshwari) ----
+    robinson: P('Robinson / Edinburgh (clavicle)', [['1A', 'Medial, undisplaced'], ['1B', 'Medial, displaced'], ['2A1', 'Diaphysis, undisplaced'], ['2A2', 'Diaphysis, angulated'], ['2B1', 'Diaphysis, displaced, simple / wedge'], ['2B2', 'Diaphysis, displaced, comminuted / segmental'], ['3A', 'Lateral, undisplaced'], ['3B', 'Lateral, displaced']]),
+    rockwood: P('Rockwood (AC joint)', [['I', 'AC sprain'], ['II', 'AC torn, CC intact'], ['III', 'AC + CC torn, 100% displacement'], ['IV', 'Clavicle posterior into trapezius'], ['V', '100–300% superior displacement'], ['VI', 'Inferior (subcoracoid)']]),
+    shoulderDisl: P('Shoulder dislocation — type', [['Anterior subcoracoid', ''], ['Anterior subglenoid', ''], ['Anterior subclavicular', ''], ['Intrathoracic', ''], ['Posterior', ''], ['Inferior', 'Luxatio erecta']]),
+    instab: P('Shoulder instability (Thomas & Matsen)', [['TUBS', 'Traumatic, Unidirectional, Bankart, Surgery'], ['AMBRI', 'Atraumatic, Multidirectional, Bilateral, Rehabilitation, Inferior capsular shift']]),
+    ideberg: P('Ideberg (glenoid)', [['IA', 'Anterior rim'], ['IB', 'Posterior rim'], ['II', 'Transverse, exits inferiorly'], ['III', 'Exits superiorly'], ['IV', 'Exits through the scapular body'], ['V', 'Combination of II–IV'], ['VI', 'Severe comminution']]),
+    cofield: P('Cofield (rotator cuff tear size)', [['Small', '< 1 cm'], ['Medium', '1–3 cm'], ['Large', '3–5 cm'], ['Massive', '> 5 cm']]),
+    milch: P('Milch (lateral condyle, child)', [['I', 'Lateral to the trochlear groove (through the capitellum) — stable'], ['II', 'Into the trochlear groove — unstable']]),
+    watsonJones: P('Watson-Jones (medial epicondyle)', [['I', 'Minimal displacement'], ['II', 'Displaced to the joint level'], ['III', 'Incarcerated in the joint'], ['IV', 'With elbow dislocation']]),
+    riseborough: P('Riseborough–Radin (intercondylar humerus)', [['I', 'Undisplaced'], ['II', 'Displaced, no rotation'], ['III', 'Displaced with rotation'], ['IV', 'Comminuted articular surface']]),
+    bryanMorrey: P('Bryan–Morrey (capitellum)', [['I', 'Hahn–Steinthal: large capitellar fragment'], ['II', 'Kocher–Lorenz: thin osteochondral shell'], ['III', 'Comminuted'], ['IV', 'McKee: coronal shear into the trochlea']]),
+    regan: P('Regan–Morrey (coronoid)', [['I', 'Tip avulsion'], ['II', '≤ 50% of the coronoid'], ['III', '> 50% of the coronoid']]),
+    colton: P('Colton (olecranon)', [['I', 'Undisplaced, stable'], ['IIA', 'Avulsion'], ['IIB', 'Oblique / transverse'], ['IIC', 'Comminuted'], ['IID', 'Fracture-dislocation']]),
+    obrien: P("O'Brien (radial neck, child)", [['I', '< 30° angulation'], ['II', '30–60°'], ['III', '> 60°']]),
+    fernandez: P('Fernandez (distal radius, mechanism)', [['I', 'Bending — Colles / Smith'], ['II', 'Shearing — Barton / radial styloid'], ['III', 'Compression — die-punch'], ['IV', 'Avulsion — radiocarpal fracture-dislocation'], ['V', 'Combined, high velocity']]),
+    melone: P('Melone (intra-articular distal radius)', [['I', 'Undisplaced, stable'], ['IIA', 'Displaced die-punch, reducible'], ['IIB', 'Displaced die-punch, irreducible'], ['III', 'With a volar spike'], ['IV', 'Split, rotated medial complex'], ['V', 'Explosion']]),
+    thomas: P('Thomas (Smith fracture)', [['I', 'Extra-articular transverse'], ['II', 'Extra-articular oblique (dorsal to volar)'], ['III', 'Intra-articular oblique (volar Barton)']]),
+    russe: P('Russe (scaphoid)', [['Horizontal oblique', 'Stable'], ['Transverse', 'Stable'], ['Vertical oblique', 'Unstable']]),
+    mayfield: P('Mayfield (perilunate instability)', [['I', 'Scapholunate disruption'], ['II', '+ lunocapitate'], ['III', '+ lunotriquetral (perilunate dislocation)'], ['IV', 'Lunate dislocation']]),
+    lichtman: P('Lichtman (Kienböck)', [['I', 'Normal X-ray, MRI changes'], ['II', 'Lunate sclerosis'], ['IIIA', 'Lunate collapse, carpal height kept'], ['IIIB', 'Collapse + carpal collapse / scaphoid rotation'], ['IV', 'Pancarpal arthritis']]),
+    verdan: P('Verdan (flexor tendon zone)', [['I', 'Distal to the FDS insertion'], ['II', 'No-man\'s land: A1 pulley to the FDS insertion'], ['III', 'Palm: carpal tunnel to the A1 pulley'], ['IV', 'Carpal tunnel'], ['V', 'Forearm, proximal to the carpal tunnel']]),
+    seddon: P('Seddon (nerve injury)', [['Neurapraxia', 'Conduction block, axon intact'], ['Axonotmesis', 'Axon divided, sheath intact'], ['Neurotmesis', 'Nerve divided']]),
+    sunderland: P('Sunderland (nerve injury)', [['I', 'Neurapraxia'], ['II', 'Axon divided, endoneurium intact'], ['III', '+ endoneurium'], ['IV', '+ perineurium (only epineurium intact)'], ['V', 'Complete transection']]),
+    denisSacrum: P('Denis (sacrum)', [['Zone I', 'Lateral to the foramina (ala)'], ['Zone II', 'Through the foramina'], ['Zone III', 'Medial to the foramina (canal)']]),
+    epsteinAnt: P('Epstein (anterior hip dislocation)', [['I', 'Superior (pubic)'], ['II', 'Inferior (obturator)']]),
+    nofSite: P('Neck of femur — anatomical', [['Subcapital', 'Intracapsular'], ['Transcervical', 'Intracapsular'], ['Basicervical', 'Extracapsular border']]),
+    delbet: P('Delbet (hip fracture, child)', [['I', 'Transepiphyseal'], ['II', 'Transcervical'], ['III', 'Cervicotrochanteric (basicervical)'], ['IV', 'Intertrochanteric']]),
+    singh: P('Singh index (osteoporosis)', [['6', 'All trabecular groups normal'], ['5', "Ward's triangle prominent"], ['4', 'Secondary tensile trabeculae lost'], ['3', 'Break in the principal tensile group — osteoporosis'], ['2', 'Only the principal compressive group left'], ['1', 'Principal compressive group reduced']]),
+    evansClassic: P('Evans (intertrochanteric)', [['I stable', 'Line from the LT upward-outward; posteromedial cortex intact / restorable'], ['I unstable', 'Posteromedial comminution, cortex not restorable'], ['II', 'Reverse obliquity']]),
+    boydGriffin: P('Boyd–Griffin (trochanteric)', [['I', 'Linear, along the intertrochanteric line'], ['II', 'Comminuted, main line along the intertrochanteric line'], ['III', 'Subtrochanteric component (line across the proximal shaft at / below the LT)'], ['IV', 'Trochanteric + proximal shaft, in two planes (spiral)']]),
+    fielding: P('Fielding (subtrochanteric)', [['I', 'At the lesser trochanter'], ['II', '< 2.5 cm below the LT'], ['III', '2.5–5 cm below the LT']]),
+    neerFemur: P('Neer (supracondylar femur)', [['I', 'Minimal displacement'], ['IIA', 'Medial displacement of the condyles'], ['IIB', 'Lateral displacement of the condyles'], ['III', 'Supracondylar + shaft comminution']]),
+    letenneur: P('Letenneur (Hoffa)', [['I', 'Vertical, parallel to the posterior femoral cortex'], ['IIa', 'Horizontal, base of the condyle'], ['IIb', 'Horizontal, middle'], ['IIc', 'Horizontal, small posterior fragment'], ['III', 'Oblique']]),
+    hohl: P('Hohl (tibial plateau)', [['Undisplaced', ''], ['Local compression', ''], ['Split compression', ''], ['Total condylar depression', ''], ['Split', ''], ['Comminuted', '']]),
+    hohlMoore: P('Hohl & Moore (plateau fracture-dislocation)', [['I', 'Coronal split of the medial condyle'], ['II', 'Entire condyle'], ['III', 'Rim avulsion'], ['IV', 'Rim compression'], ['V', 'Four-part']]),
+    meyers: P('Meyers–McKeever (tibial spine)', [['I', 'Minimal displacement'], ['II', 'Anterior elevation, posterior hinge'], ['IIIA', 'Completely displaced'], ['IIIB', 'Displaced and rotated'], ['IV', 'Comminuted (Zaricznyj)']]),
+    ogden: P('Ogden (tibial tuberosity, child)', [['I', 'Distal tip of the tuberosity'], ['II', 'At the tuberosity–physis junction'], ['III', 'Into the knee joint'], ['IV', 'Through the whole proximal tibial physis'], ['V', 'Periosteal sleeve']]),
+    tscherne: P('Tscherne (closed soft-tissue injury)', [['C0', 'Minimal, indirect injury'], ['C1', 'Superficial abrasion / contusion'], ['C2', 'Deep contaminated abrasion, muscle contusion, impending compartment syndrome'], ['C3', 'Extensive crush, muscle destruction, compartment syndrome / vascular injury']]),
+    gissane: { n: 'Crucial angle of Gissane', type: 'measure', unit: '°', say: (x) => (x < 120 || x > 145 ? 'abnormal (normal 120–145°)' : 'normal (120–145°)') },
+    quenu: P('Quénu–Küss (Lisfranc)', [['Homolateral', 'All metatarsals displaced one way'], ['Isolated', 'One or two metatarsals'], ['Divergent', 'Medial and lateral apart']]),
+    meniscus: P('Meniscal tear — pattern', [['Longitudinal', ''], ['Bucket-handle', ''], ['Radial', ''], ['Horizontal', ''], ['Flap / oblique', ''], ['Complex', ''], ['Root', '']]),
+    // spine
+    frankel: P('Frankel grade', [['A', 'Complete'], ['B', 'Sensory only'], ['C', 'Motor useless'], ['D', 'Motor useful'], ['E', 'Normal']]),
+    odontoid: P("Anderson–D'Alonzo (odontoid)", [['I', 'Tip (alar ligament avulsion)'], ['II', 'Base / waist of the dens'], ['III', 'Into the C2 body']]),
+    hangman: P("Levine–Edwards (hangman's)", [['I', '< 3 mm translation, no angulation'], ['II', '> 3 mm translation + angulation'], ['IIA', 'Angulation without translation'], ['III', 'With bilateral C2–3 facet dislocation']]),
+    atlas: P('Landells (atlas)', [['I', 'Isolated anterior or posterior arch'], ['II', 'Burst (Jefferson)'], ['III', 'Lateral mass']]),
+    tuli: P("Tuli (Pott's paraplegia)", [['I', 'Negligible: patient unaware, examiner finds signs'], ['II', 'Mild: aware, walks with support'], ['III', 'Moderate: non-ambulatory, paralysis in extension, sensory loss < 50%'], ['IV', 'Severe: flexor spasms / paralysis in flexion / sensory loss > 50% / sphincters']]),
+    discMorph: P('Disc herniation — morphology', [['Bulge', 'Diffuse, > 25% circumference'], ['Protrusion', 'Base wider than the dome'], ['Extrusion', 'Dome wider than the base'], ['Sequestration', 'Free fragment']]),
+    wiltse: P('Wiltse (spondylolisthesis)', [['I', 'Dysplastic'], ['IIA', 'Isthmic — lytic pars'], ['IIB', 'Isthmic — elongated pars'], ['IIC', 'Isthmic — acute pars fracture'], ['III', 'Degenerative'], ['IV', 'Traumatic'], ['V', 'Pathological'], ['VI', 'Iatrogenic']]),
+    cobb: { n: 'Cobb angle', type: 'measure', unit: '°', say: (x) => (x < 10 ? '< 10°: not scoliosis' : x < 25 ? 'mild' : x <= 40 ? 'moderate (brace)' : 'severe (surgery)') },
+    // children
+    southwick: { n: 'Southwick angle (SCFE)', type: 'measure', unit: '°', say: (x) => (x < 30 ? 'mild (< 30°)' : x <= 50 ? 'moderate (30–50°)' : 'severe (> 50°)') },
+    catterall: P('Catterall (Perthes)', [['I', 'Anterior head only, no sequestrum'], ['II', 'Anterior head, sequestrum, columns preserved'], ['III', 'Most of the head'], ['IV', 'Whole head']]),
+    waldenstrom: P('Waldenström stage (Perthes)', [['Initial', 'Sclerosis, small head'], ['Fragmentation', ''], ['Reossification', ''], ['Healed', 'Remodelling']]),
+    graf: P('Graf (hip USG, infant)', [['I', 'Mature, α ≥ 60°'], ['IIa', 'Physiologically immature (< 3 months), α 50–59°'], ['IIb', 'Delayed ossification (> 3 months), α 50–59°'], ['IIc', 'Critical, α 43–49°'], ['D', 'Decentring'], ['III', 'Dislocated, cartilage roof pushed up'], ['IV', 'Dislocated, roof pushed down']]),
+    sillence: P('Sillence (osteogenesis imperfecta)', [['I', 'Mild, blue sclerae'], ['II', 'Perinatal lethal'], ['III', 'Progressively deforming'], ['IV', 'Moderate, normal sclerae']]),
+    langenskiold: P('Langenskiöld (Blount)', [['I', 'Metaphyseal beaking'], ['II', 'Saucer-shaped depression'], ['III', 'Step in the medial metaphysis'], ['IV', 'Epiphysis fills the step'], ['V', 'Double epiphyseal plate'], ['VI', 'Bony bar']]),
+    // infection, arthritis, arthroplasty
+    wagner: P('Wagner (diabetic foot)', [['0', 'At risk, no ulcer'], ['1', 'Superficial ulcer'], ['2', 'Deep ulcer to tendon / capsule / bone'], ['3', 'Deep with abscess / osteomyelitis'], ['4', 'Localised (forefoot / heel) gangrene'], ['5', 'Whole-foot gangrene']]),
+    waldvogel: P('Waldvogel (osteomyelitis)', [['Haematogenous — acute', ''], ['Haematogenous — chronic', ''], ['Contiguous focus', ''], ['Vascular insufficiency', '']]),
+    ahlback: P('Ahlbäck (knee OA)', [['I', 'Joint space narrowing (< 3 mm)'], ['II', 'Joint space obliterated'], ['III', 'Bone attrition < 5 mm'], ['IV', 'Bone attrition 5–10 mm'], ['V', 'Attrition > 10 mm / subluxation']]),
+    paprosky: P('Paprosky (acetabular defect)', [['I', 'Minimal deformity, rim intact'], ['IIA', 'Superomedial migration'], ['IIB', 'Superolateral migration, < 1/3 rim missing'], ['IIC', 'Medial wall defect'], ['IIIA', '"Up and out" > 3 cm'], ['IIIB', '"Up and in", Köhler\'s line broken']]),
+    aori: P('AORI (knee bone defect)', [['1', 'Intact metaphysis'], ['2A', 'One condyle / plateau deficient'], ['2B', 'Both deficient'], ['3', 'Deficient metaphysis']]),
+    vancouver: P('Vancouver (periprosthetic femur)', [['AG', 'Greater trochanter'], ['AL', 'Lesser trochanter'], ['B1', 'Around the stem, stem well fixed'], ['B2', 'Stem loose, good bone stock'], ['B3', 'Stem loose, poor bone stock'], ['C', 'Well below the stem']]),
+    // ---- outcome scores (at follow-up; not nagged for) ----
+    hhs: { n: 'Harris Hip Score', type: 'score', later: true, items: [
+      { k: 'pain', l: 'Pain', opts: [[44, 'None / ignores it'], [40, 'Slight, occasional'], [30, 'Mild, no effect on ordinary activity'], [20, 'Moderate, some limitation'], [10, 'Marked, serious limitation'], [0, 'Totally disabled']] },
+      { k: 'limp', l: 'Limp', opts: [[11, 'None'], [8, 'Slight'], [5, 'Moderate'], [0, 'Severe']] },
+      { k: 'sup', l: 'Support', opts: [[11, 'None'], [7, 'Cane for long walks'], [5, 'Cane most of the time'], [3, 'One crutch'], [2, 'Two canes'], [0, 'Two crutches / cannot walk']] },
+      { k: 'dist', l: 'Distance walked', opts: [[11, 'Unlimited'], [8, 'Six blocks'], [5, 'Two–three blocks'], [2, 'Indoors only'], [0, 'Bed and chair']] },
+      { k: 'stairs', l: 'Stairs', opts: [[4, 'Normally, without a rail'], [2, 'With a rail'], [1, 'In any manner'], [0, 'Unable']] },
+      { k: 'shoes', l: 'Shoes and socks', opts: [[4, 'With ease'], [2, 'With difficulty'], [0, 'Unable']] },
+      { k: 'sit', l: 'Sitting', opts: [[5, 'Any chair, 1 hour'], [3, 'High chair, 30 min'], [0, 'Cannot sit 30 min']] },
+      { k: 'trans', l: 'Public transport', opts: [[1, 'Able'], [0, 'Unable']] },
+      { k: 'def', l: 'Deformity', opts: [[4, 'None: FFD < 30°, adduction < 10°, IR in extension < 10°, LLD < 3.2 cm'], [0, 'Any of these']] },
+      { k: 'rom', l: 'Range of motion points (0 – 5)', num: true, max: 5 },
+    ], say: (t) => (t >= 90 ? 'excellent' : t >= 80 ? 'good' : t >= 70 ? 'fair' : 'poor') },
+    kss: { n: 'Knee Society Score — knee', type: 'score', later: true, items: [
+      { k: 'pain', l: 'Pain', opts: [[50, 'None'], [45, 'Mild / occasional'], [40, 'Mild, stairs only'], [30, 'Mild, walking and stairs'], [20, 'Moderate, occasional'], [10, 'Moderate, continual'], [0, 'Severe']] },
+      { k: 'rom', l: 'Range of motion (1 point per 5° of arc, max 25)', num: true, max: 25 },
+      { k: 'ap', l: 'AP stability', opts: [[10, '< 5 mm'], [5, '5–10 mm'], [0, '> 10 mm']] },
+      { k: 'ml', l: 'Mediolateral stability', opts: [[15, '< 5°'], [10, '6–9°'], [5, '10–14°'], [0, '≥ 15°']] },
+      { k: 'ffd', l: 'Flexion contracture', opts: [[0, 'None (< 5°)'], [-2, '5–10°'], [-5, '10–15°'], [-10, '16–20°'], [-15, '> 20°']] },
+      { k: 'lag', l: 'Extension lag', opts: [[0, 'None'], [-5, '< 10°'], [-10, '10–20°'], [-15, '> 20°']] },
+      { k: 'align', l: 'Alignment deduction (0 for 5–10° valgus; −3 per degree outside, max −20)', num: true, max: 0, min: -20 },
+    ], say: (t) => (t >= 80 ? 'excellent' : t >= 70 ? 'good' : t >= 60 ? 'fair' : 'poor') },
+    kssf: { n: 'Knee Society Score — function', type: 'score', later: true, items: [
+      { k: 'walk', l: 'Walking', opts: [[50, 'Unlimited'], [40, '> 10 blocks'], [30, '5–10 blocks'], [20, '< 5 blocks'], [10, 'Housebound'], [0, 'Unable']] },
+      { k: 'stairs', l: 'Stairs', opts: [[50, 'Normal up and down'], [40, 'Normal up, down with a rail'], [30, 'Up and down with a rail'], [15, 'Up with a rail, unable down'], [0, 'Unable']] },
+      { k: 'aid', l: 'Walking aid', opts: [[0, 'None'], [-5, 'Cane'], [-10, 'Two canes'], [-20, 'Crutches / walker']] },
+    ], say: (t) => (t >= 80 ? 'excellent' : t >= 70 ? 'good' : t >= 60 ? 'fair' : 'poor') },
+    meps: { n: 'Mayo Elbow Performance Score', type: 'score', later: true, items: [
+      { k: 'pain', l: 'Pain', opts: [[45, 'None'], [30, 'Mild'], [15, 'Moderate'], [0, 'Severe']] },
+      { k: 'arc', l: 'Arc of motion', opts: [[20, '> 100°'], [15, '50–100°'], [5, '< 50°']] },
+      { k: 'stab', l: 'Stability', opts: [[10, 'Stable'], [5, 'Moderate instability'], [0, 'Gross instability']] },
+      { k: 'comb', l: 'Can comb hair', check: 5 }, { k: 'eat', l: 'Can feed self', check: 5 }, { k: 'hyg', l: 'Can do personal hygiene', check: 5 },
+      { k: 'shirt', l: 'Can put on a shirt', check: 5 }, { k: 'shoe', l: 'Can put on shoes', check: 5 },
+    ], say: (t) => (t >= 90 ? 'excellent' : t >= 75 ? 'good' : t >= 60 ? 'fair' : 'poor') },
+    lysholm: { n: 'Lysholm knee score', type: 'score', later: true, items: [
+      { k: 'limp', l: 'Limp', opts: [[5, 'None'], [3, 'Slight or periodic'], [0, 'Severe and constant']] },
+      { k: 'sup', l: 'Support', opts: [[5, 'None'], [2, 'Stick or crutch'], [0, 'Cannot bear weight']] },
+      { k: 'lock', l: 'Locking', opts: [[15, 'No locking or catching'], [10, 'Catching, no locking'], [6, 'Locks occasionally'], [2, 'Locks frequently'], [0, 'Locked on examination']] },
+      { k: 'inst', l: 'Instability', opts: [[25, 'Never gives way'], [20, 'Rarely, in sport / severe exertion'], [15, 'Often in sport'], [10, 'Occasionally in daily activity'], [5, 'Often in daily activity'], [0, 'Every step']] },
+      { k: 'pain', l: 'Pain', opts: [[25, 'None'], [20, 'Slight, on severe exertion'], [15, 'Marked, on severe exertion'], [10, 'Marked, after walking > 2 km'], [5, 'Marked, after walking < 2 km'], [0, 'Constant']] },
+      { k: 'swell', l: 'Swelling', opts: [[10, 'None'], [6, 'On severe exertion'], [2, 'On ordinary exertion'], [0, 'Constant']] },
+      { k: 'stairs', l: 'Stairs', opts: [[10, 'No problem'], [6, 'Slightly impaired'], [2, 'One step at a time'], [0, 'Impossible']] },
+      { k: 'squat', l: 'Squatting', opts: [[5, 'No problem'], [4, 'Slightly impaired'], [2, 'Not beyond 90°'], [0, 'Impossible']] },
+    ], say: (t) => (t >= 95 ? 'excellent' : t >= 84 ? 'good' : t >= 65 ? 'fair' : 'poor') },
+    tegner: P('Tegner activity level', [['10', 'Competitive sport — national / international (football, rugby)'], ['9', 'Competitive sport — lower divisions'], ['8', 'Competitive squash, badminton, athletics (jumping)'], ['7', 'Competitive tennis, running; recreational football'], ['6', 'Recreational tennis, badminton, jogging ≥ 5 times a week'], ['5', 'Heavy labour; jogging on uneven ground ≥ 2 times a week'], ['4', 'Moderately heavy labour; jogging on even ground'], ['3', 'Light labour; swimming, walking in the forest'], ['2', 'Light labour; walking on uneven ground'], ['1', 'Sedentary work; walking on even ground'], ['0', 'Sick leave / disability because of the knee']], { later: true }),
+    constant: { n: 'Constant–Murley (shoulder)', type: 'score', later: true, items: [
+      { k: 'pain', l: 'Pain (max 15)', num: true, max: 15 }, { k: 'adl', l: 'Activities of daily living (max 20)', num: true, max: 20 },
+      { k: 'rom', l: 'Range of motion (max 40)', num: true, max: 40 }, { k: 'power', l: 'Power (max 25)', num: true, max: 25 },
+    ], say: (t) => (t >= 86 ? 'excellent' : t >= 71 ? 'good' : t >= 56 ? 'fair' : 'poor') },
+    aofas: { n: 'AOFAS ankle–hindfoot', type: 'score', later: true, items: [
+      { k: 'pain', l: 'Pain (max 40)', num: true, max: 40 }, { k: 'func', l: 'Function (max 50)', num: true, max: 50 }, { k: 'align', l: 'Alignment (max 10)', num: true, max: 10 },
+    ], say: (t) => (t >= 90 ? 'excellent' : t >= 80 ? 'good' : t >= 70 ? 'fair' : 'poor') },
+    gartlandWerley: { n: 'Gartland & Werley (distal radius)', type: 'score', later: true, items: [
+      { k: 'def', l: 'Residual deformity (0 – 3)', num: true, max: 3 }, { k: 'subj', l: 'Subjective (0 – 6)', num: true, max: 6 },
+      { k: 'obj', l: 'Objective (0 – 5)', num: true, max: 5 }, { k: 'comp', l: 'Complications (0 – 5)', num: true, max: 5 },
+    ], say: (t) => `demerit ${t <= 2 ? 'excellent' : t <= 8 ? 'good' : t <= 20 ? 'fair' : 'poor'}` },
+    flynn: P("Flynn's criteria (supracondylar outcome)", [['Excellent', '0–5° loss of carrying angle / motion'], ['Good', '6–10°'], ['Fair', '11–15°'], ['Poor', '> 15°']], { later: true }),
     asia: { n: 'ASIA chart (ISNCSCI)', type: 'asia' },
   };
 
   // ---- which ones fit a case -----------------------------------------------------------------------------
-  const SPINE_RE = /SPINE|SPINAL|VERTEB|\b[CDTL]\d{1,2}\b|PIVD|DISC (PROLAPSE|HERNIA|BULGE)|LISTHESIS|POTT|MYELOPATHY|CAUDA|CORD COMPRESSION|PARAPLEG|QUADRIPLEG|TETRAPLEG|SPONDYL/;
-  const CERV_RE = /CERVICAL|\bC[1-7]\b/;
+  const SPINE_RE = /SPINE|SPINAL|VERTEB|ODONTOID|\bDENS\b|HANGMAN|ATLAS|JEFFERSON|\b[CDTL]\d{1,2}\b|PIVD|DISC (PROLAPSE|HERNIA|BULGE)|LISTHESIS|POTT|MYELOPATHY|CAUDA|CORD COMPRESSION|PARAPLEG|QUADRIPLEG|TETRAPLEG|SPONDYL/;
+  const CERV_RE = /CERVICAL|\bC[1-7]\b|ODONTOID|\bDENS\b|HANGMAN|ATLAS|JEFFERSON/;
+  const UPPER_C = /ODONTOID|\bDENS\b|HANGMAN|ATLAS|JEFFERSON/;
   const isSpine = (c) => SPINE_RE.test(String(c.diagnosis || '').toUpperCase());
   function applicable(c) {
     const D = String(c.diagnosis || '').toUpperCase();
@@ -155,50 +280,82 @@ const Classify = (() => {
     const child = age > 0 && age < 16;
     const out = [];
     const add = (...k) => k.forEach((x) => { if (!out.includes(x)) out.push(x); });
-    if (F.has('clavicle')) add('allman', ...(/LATERAL|DISTAL/.test(D) ? ['neerClav'] : []));
-    if (F.has('proxhum')) add('neer');
+    if (F.has('clavicle') && !/ACROMIO|\bACJ\b|AC JOINT/.test(D)) add('allman', 'robinson', ...(/LATERAL|DISTAL/.test(D) ? ['neerClav'] : []));
+    if (/ACROMIO ?CLAVICULAR|\bACJ\b|AC JOINT/.test(D)) add('rockwood');
+    if (/SHOULDER DISLOCATION|DISLOCATION (OF )?(THE )?SHOULDER/.test(D)) add('shoulderDisl');
+    if (/RECURRENT|BANKART|INSTABILITY/.test(D) && /SHOULDER|BANKART/.test(D)) add('instab');
+    if (/GLENOID/.test(D)) add('ideberg');
+    if (/ROTATOR CUFF|SUPRASPINATUS/.test(D)) add('cofield', 'constant');
+    if (/MEDIAL EPICONDYLE/.test(D)) add('watsonJones');
+    if (/CAPITELLUM/.test(D)) add('bryanMorrey');
+    if (/CORONOID|TERRIBLE TRIAD/.test(D)) add('regan');
+    if (/RADIAL NECK/.test(D) && child) add('obrien');
+    if (/PERILUNATE|LUNATE DISLOCATION/.test(D)) add('mayfield');
+    if (/KIENB|LUNATE (AVN|OSTEONECROSIS)/.test(D)) add('lichtman');
+    if (/FLEXOR TENDON|\bFDP\b|\bFDS\b|\bFPL\b/.test(D)) add('verdan');
+    if (/NERVE (INJURY|PALSY)|(RADIAL|ULNAR|MEDIAN|PERONEAL|SCIATIC) NERVE|WRIST DROP|FOOT DROP|BRACHIAL PLEXUS/.test(D)) add('seddon', 'sunderland');
+    if (F.has('proxhum')) add('neer', 'constant');
     if (F.has('humshaft')) add('ao12');
     if (F.has('disthum')) {
       if (/LATERAL CONDYLE/.test(D) && child) add('jakob');
       else if (child || /CHILD|PAEDIATRIC|PEDIATRIC/.test(D)) add('gartland');
-      else add('ao13');
+      else add('ao13', ...(/INTERCONDYLAR|BICOLUMN|T ?-?TYPE|Y ?-?TYPE/.test(D) ? ['riseborough'] : []), 'meps');
+      if (/LATERAL CONDYLE/.test(D) && child) add('milch');
+      if (child && /SUPRACONDYLAR/.test(D)) add('flynn');
     }
-    if (/OLECRANON/.test(D)) add('mayo');
-    if (/RADIAL HEAD|RADIAL NECK/.test(D)) add('mason');
+    if (/OLECRANON/.test(D)) add('mayo', 'colton', 'meps');
+    if (/RADIAL HEAD|RADIAL NECK/.test(D) && !child) add('mason', 'meps');
     if (/MONTEGGIA/.test(D)) add('bado');
     if (F.has('forearm') && !child) add('ao22');
-    if (F.has('distrad')) add('frykman', 'ao23');
-    if (/SCAPHOID/.test(D)) add('herbert');
-    if (F.has('pelvis')) add('youngBurgess', 'tile');
-    if (F.has('acetab')) add('letournel');
-    if (F.has('nof')) add('garden', 'pauwels');
-    if (F.has('it')) add('evans', 'ao31a');
-    if (F.has('subtroch')) add('seinsheimer', 'russellTaylor');
-    if (F.has('hipdisl')) add('thompsonEpstein');
+    if (F.has('distrad')) add('frykman', 'fernandez', 'ao23', ...(/INTRA ?-?ARTICULAR|DIE ?PUNCH/.test(D) ? ['melone'] : []), ...(/SMITH/.test(D) ? ['thomas'] : []), 'gartlandWerley');
+    if (/SCAPHOID/.test(D)) add('herbert', 'russe');
+    if (F.has('pelvis') && !/^\s*(FRACTURE )?(OF )?(THE )?SACRUM\b/.test(D)) add('youngBurgess', 'tile');
+    if (/SACRUM|SACRAL/.test(D)) add('denisSacrum');
+    if (F.has('acetab')) add('letournel', 'hhs');
+    if (F.has('nof')) add(...(child ? ['delbet'] : ['garden', 'pauwels', 'nofSite', 'singh']), 'hhs');
+    if (F.has('it')) add('evansClassic', 'boydGriffin', 'evans', 'ao31a', 'singh', 'hhs');
+    if (F.has('subtroch')) add('seinsheimer', 'russellTaylor', 'fielding', 'hhs');
+    if (F.has('hipdisl') || /DISLOCATION.{0,25}\bHIP\b|\bHIP\b.{0,10}DISLOCATION/.test(D)) add(/ANTERIOR/.test(D) ? 'epsteinAnt' : 'thompsonEpstein');
     if (/FEMORAL HEAD|HEAD (OF )?(THE )?FEMUR|PIPKIN/.test(D)) add('pipkin');
     if (F.has('femshaft')) add('winquist', 'ao32');
-    if (F.has('distfem')) add('ao33');
+    if (F.has('distfem')) add('ao33', 'neerFemur');
+    if (/HOFFA/.test(D)) add('letenneur');
     if (F.has('patella') && !/DISLOCATION|CHONDROMALACIA/.test(D)) add('patella');
-    if (F.has('plateau')) add('schatzker');
+    if (F.has('plateau')) add('schatzker', 'hohl', ...(/DISLOCATION/.test(D) ? ['hohlMoore'] : []));
+    if (/TIBIAL SPINE|TIBIAL EMINENCE|INTERCONDYLAR EMINENCE|ACL AVULSION/.test(D)) add('meyers');
+    if (/TIBIAL TUBEROSITY/.test(D) && age < 18) add('ogden');
     if (/KNEE DISLOCATION|DISLOCATION (OF )?(THE )?KNEE|MULTI ?LIGAMENT/.test(D)) add('schenck');
     if (F.has('tibshaft')) add('ao42');
+    if ((F.has('tibshaft') || F.has('pilon') || F.has('plateau') || F.has('femshaft')) && !F.has('open')) add('tscherne');
     if (F.has('pilon')) add('ruedi');
-    if (F.has('ankle') && /MALLEOL|ANKLE FRACTURE|FRACTURE (OF )?(THE )?ANKLE/.test(D)) add('weber', 'laugeHansen');
-    if (/CALCAN/.test(D)) add('sanders', 'essex', 'bohler');
-    if (/TALUS|TALAR/.test(D)) add('hawkins');
-    if (/LISFRANC|TARSO ?METATARSAL/.test(D)) add('myerson');
+    if (F.has('ankle') && /MALLEOL|ANKLE FRACTURE|FRACTURE (OF )?(THE )?ANKLE/.test(D)) add('weber', 'laugeHansen', 'aofas');
+    if (F.has('pilon')) add('aofas');
+    if (/CALCAN/.test(D)) add('sanders', 'essex', 'bohler', 'gissane', 'aofas');
+    if (/TALUS|TALAR/.test(D)) add('hawkins', 'aofas');
+    if (/LISFRANC|TARSO ?METATARSAL/.test(D)) add('myerson', 'quenu');
     if (/(5TH|FIFTH) METATARSAL|JONES/.test(D)) add('lawrence');
     if (F.has('open')) add('gustilo');
     if (F.has('open') && /GRADE\s*(III|3)\s*[BC]\b|\bIII\s*[BC]\b|MANGLED|VASCULAR INJURY/.test(D)) add('mess');
     if (/MANGLED|CRUSH/.test(D)) add('mess');
     if (age < 18 && /EPIPHYS|PHYSEAL|PHYSIS|GROWTH PLATE|SALTER/.test(D)) add('salter');
     if (F.has('nonunion') && /NON ?-?UNION/.test(D)) add('weberCech');
-    if (F.has('osteomyel')) add('cierny');
-    if (/OSTEOARTHRITIS|\bOA\b|\bOA KNEE|\bOA HIP/.test(D)) add('kl');
+    if (F.has('osteomyel')) add('cierny', 'waldvogel');
+    if (/DIABETIC FOOT|GANGRENE|DIABETIC ULCER/.test(D)) add('wagner');
+    if (/OSTEOARTHRITIS|\bOA\b|\bOA KNEE|\bOA HIP/.test(D)) add('kl', ...(/KNEE/.test(D) ? ['ahlback'] : []));
+    const P2 = `${String(c.plan || '')} ${String(c.procedureDone || '')}`.toUpperCase();
+    if (F.has('tkr') || F.has('ukr') || /\bTKR\b|\bTKA\b|TOTAL KNEE|\bUKR\b/.test(P2)) add('kss', 'kssf');
+    if (F.has('thr') || F.has('hemi') || /\bTHR\b|\bTHA\b|TOTAL HIP|BIPOLAR|HEMIARTHROPLASTY/.test(P2)) add('hhs');
+    if (F.has('revision') || /REVISION/.test(P2)) add(...(/KNEE|TKR/.test(all) ? ['aori'] : ['paprosky']));
+    if (/PERIPROSTHETIC/.test(D)) add('vancouver');
+    if (F.has('acl') || /\bACL\b|\bPCL\b|CRUCIATE/.test(D)) add('lysholm', 'tegner');
+    if (F.has('menisc')) add('meniscus', 'lysholm', 'tegner');
     if (/\bAVN\b|AVASCULAR NECROSIS|OSTEONECROSIS/.test(D)) add('ficat');
     if (/\bDDH\b|DEVELOPMENTAL DYSPLASIA/.test(D)) add('tonnis');
-    if (/PERTHES/.test(D)) add('herring');
-    if (/\bSCFE\b|SLIPPED CAPITAL/.test(D)) add('loder');
+    if (/PERTHES/.test(D)) add('herring', 'catterall', 'waldenstrom');
+    if (/\bSCFE\b|SLIPPED CAPITAL/.test(D)) add('loder', 'southwick');
+    if (/\bDDH\b|DEVELOPMENTAL DYSPLASIA/.test(D) && age < 1) add('graf');
+    if (/OSTEOGENESIS IMPERFECTA|\bOI\b/.test(D)) add('sillence');
+    if (/BLOUNT/.test(D)) add('langenskiold');
     if (F.has('ctev')) add('pirani');
     // tumour
     const spine = isSpine(c);
@@ -211,10 +368,16 @@ const Classify = (() => {
       const cerv = CERV_RE.test(D);
       const injury = /FRACTURE|BURST|WEDGE|COMPRESSION FRACTURE|DISLOCATION|CHANCE|INJURY|TRAUMA|SCI\b/.test(D) && !/PIVD|DISC|STENOSIS|LISTHESIS|POTT|SPONDYLO|METASTA|TUBERC/.test(D);
       add('asia');
-      if (injury && cerv) add('aoSub', 'slic');
+      if (injury || /PARAPLEG|QUADRIPLEG|TETRAPLEG|POTT|CORD/.test(D)) add('frankel');
+      if (/ODONTOID|\bDENS\b/.test(D)) add('odontoid');
+      if (/HANGMAN|C2 (PARS|PEDICLE)|TRAUMATIC SPONDYLOLISTHESIS (OF )?C2/.test(D)) add('hangman');
+      if (/ATLAS|JEFFERSON|\bC1\b/.test(D)) add('atlas');
+      if (/POTT|TUBERCUL|\bTB\b|KOCH/.test(D)) add('tuli');
+      if (/SCOLIOSIS|KYPHOSIS/.test(D)) add('cobb');
+      if (injury && cerv && (!UPPER_C.test(D) || /\bC[3-7]\b/.test(D))) add('aoSub', 'slic');
       if (injury && !cerv) add('aoTL', 'tlics', 'denis');
-      if (/LISTHESIS/.test(D)) add('meyerding');
-      if (/PIVD|DISC (PROLAPSE|HERNIA|BULGE)|DEGENERATIVE DISC/.test(D)) add('pfirrmann');
+      if (/LISTHESIS/.test(D)) add('meyerding', 'wiltse');
+      if (/PIVD|DISC (PROLAPSE|HERNIA|BULGE)|DEGENERATIVE DISC/.test(D)) add('pfirrmann', 'discMorph');
       if (/MYELOPATHY/.test(D)) add('mjoa', 'nurick');
       add(cerv ? 'ndi' : 'odi');
     }
@@ -307,7 +470,7 @@ const Classify = (() => {
         const op = operatedOnDate(c);
         return !!(op && op <= todayISO() && !ex.some((e) => e.date >= op));
       }
-      return !c.classif?.[k];
+      return !c.classif?.[k] && !DEF[k].later;
     });
   }
   const pendLabel = (c, k) => (k === 'asia' && asiaList(c).length ? 'Post-op ASIA chart' : DEF[k].n);
@@ -340,9 +503,39 @@ const Classify = (() => {
     return `<section class="card cls-card" id="cls-card">
       <div class="row-between"><h3>Classification &amp; scores ${pend.length ? `<span class="pill warn">${pend.length} to do</span>` : '<span class="pill ok">done</span>'}</h3></div>
       <p class="muted small">For academic work — suggested from the diagnosis. Kept with the case and in the Research spreadsheet.</p>
-      ${keys.filter((k) => k !== 'asia').map(row).join('')}${extra.map(row).join('')}${asia}
+      ${keys.filter((k) => k !== 'asia' && !DEF[k].later).map(row).join('')}${extra.filter((k) => !DEF[k].later).map(row).join('')}${asia}
+      ${[...keys, ...extra].some((k) => DEF[k].later) ? `<div class="cls-later"><div class="cls-sub">Outcome scores — at follow-up / discharge</div>
+        ${[...keys, ...extra].filter((k) => DEF[k].later).map(row).join('')}</div>` : ''}
+      ${addHTML(c)}
     </section>`;
   }
+  // every classification / score, by region — for adding one the diagnosis didn't suggest
+  const GROUPS = [
+    ['Shoulder & arm', ['allman', 'robinson', 'neerClav', 'rockwood', 'shoulderDisl', 'instab', 'ideberg', 'cofield', 'neer', 'ao12']],
+    ['Elbow', ['ao13', 'riseborough', 'bryanMorrey', 'gartland', 'milch', 'jakob', 'watsonJones', 'mayo', 'colton', 'mason', 'obrien', 'regan', 'bado']],
+    ['Forearm, wrist & hand', ['ao22', 'frykman', 'fernandez', 'melone', 'thomas', 'ao23', 'herbert', 'russe', 'mayfield', 'lichtman', 'verdan']],
+    ['Pelvis & acetabulum', ['youngBurgess', 'tile', 'denisSacrum', 'letournel']],
+    ['Hip', ['garden', 'pauwels', 'nofSite', 'delbet', 'singh', 'evansClassic', 'boydGriffin', 'evans', 'ao31a', 'seinsheimer', 'russellTaylor', 'fielding', 'thompsonEpstein', 'epsteinAnt', 'pipkin']],
+    ['Femur & knee', ['winquist', 'ao32', 'ao33', 'neerFemur', 'letenneur', 'patella', 'schatzker', 'hohl', 'hohlMoore', 'meyers', 'ogden', 'schenck', 'meniscus']],
+    ['Leg, ankle & foot', ['ao42', 'tscherne', 'ruedi', 'weber', 'laugeHansen', 'sanders', 'essex', 'bohler', 'gissane', 'hawkins', 'myerson', 'quenu', 'lawrence']],
+    ['Spine', ['frankel', 'odontoid', 'hangman', 'atlas', 'aoSub', 'slic', 'denis', 'aoTL', 'tlics', 'tuli', 'meyerding', 'wiltse', 'pfirrmann', 'discMorph', 'nurick', 'mjoa', 'cobb', 'sins', 'tokuhashi', 'odi', 'ndi']],
+    ['Open fractures, nerves, children', ['gustilo', 'mess', 'seddon', 'sunderland', 'salter', 'tonnis', 'graf', 'herring', 'catterall', 'waldenstrom', 'loder', 'southwick', 'pirani', 'sillence', 'langenskiold']],
+    ['Infection, arthritis, tumour, arthroplasty', ['cierny', 'waldvogel', 'wagner', 'weberCech', 'kl', 'ahlback', 'ficat', 'ennekingB', 'ennekingM', 'campanacci', 'mirels', 'paprosky', 'aori', 'vancouver']],
+    ['Outcome scores', ['hhs', 'kss', 'kssf', 'meps', 'lysholm', 'tegner', 'constant', 'aofas', 'gartlandWerley', 'flynn']],
+  ];
+  function addHTML(c) {
+    return `<label class="cls-add">Add another classification / score<select data-cls-add="${c.id}"><option value="">Choose…</option>
+      ${GROUPS.map(([g, ks]) => `<optgroup label="${esc(g)}">${ks.filter((k) => DEF[k]).map((k) => `<option value="${k}">${esc(DEF[k].n)}${c.classif?.[k] ? ' ✓' : ''}</option>`).join('')}</optgroup>`).join('')}
+    </select></label>`;
+  }
+  document.addEventListener('change', (e) => {
+    const s2 = e.target.closest('[data-cls-add]');
+    if (!s2 || !s2.value) return;
+    const k = s2.value;
+    s2.value = '';
+    open(s2.dataset.clsAdd, k);
+  });
+
   function nudgeHTML(c) {
     const p = pending(c);
     if (!p.length) return '';
@@ -359,7 +552,9 @@ const Classify = (() => {
     }
     if (def.type === 'measure') return `<label>${esc(def.n)} (${esc(def.unit)})<input name="v" inputmode="decimal" value="${esc(d.v || '')}" data-no-clear></label>`;
     if (def.type === 'parts' || def.type === 'score') {
-      return def.items || def.parts ? (def.parts || def.items).map((it) => (it.check != null
+      return def.items || def.parts ? (def.parts || def.items).map((it) => (it.num
+        ? `<label class="cls-num">${esc(it.l)}<input data-num="${it.k}" inputmode="numeric" value="${esc(items[it.k] ?? '')}" data-no-clear></label>`
+        : it.check != null
         ? `<label class="cls-check"><input type="checkbox" data-it="${it.k}"${items[it.k] ? ' checked' : ''}> ${esc(it.l)} <span class="muted small">${it.check === 'double' ? '(doubles the ischaemia points)' : `(+${it.check})`}</span></label>`
         : `<fieldset class="cls-it"><legend>${esc(it.l)}</legend>${it.opts.map(([v, t]) => `<label class="cls-opt"><input type="radio" name="it-${it.k}" value="${esc(v)}"${String(items[it.k]) === String(v) ? ' checked' : ''}><b>${esc(def.type === 'score' ? Math.floor(v * 2) / 2 : v || '—')}</b> <span>${esc(t)}</span></label>`).join('')}</fieldset>`)).join('') : '';
     }
@@ -393,11 +588,18 @@ const Classify = (() => {
       let miss = 0;
       def.items.forEach((it) => {
         if (it.check != null) { items[it.k] = !!f.querySelector(`[data-it="${it.k}"]`)?.checked; return; }
+        if (it.num) {
+          const x = parseFloat(f.querySelector(`[data-num="${it.k}"]`)?.value);
+          if (Number.isNaN(x)) miss++; else items[it.k] = Math.max(it.min ?? 0, Math.min(it.max, x));
+          return;
+        }
         const v = f.querySelector(`input[name="it-${it.k}"]:checked`)?.value;
         if (v == null) miss++; else items[it.k] = +v;
       });
-      let s = def.items.reduce((a, it) => a + (it.check != null ? (items[it.k] && typeof it.check === 'number' ? it.check : 0) : Math.floor((items[it.k] || 0) * 2) / 2), 0);
+      let s = def.items.reduce((a, it) => a + (it.check != null ? (items[it.k] && typeof it.check === 'number' ? it.check : 0) : it.num ? items[it.k] || 0 : Math.floor((items[it.k] || 0) * 2) / 2), 0);
+      if (miss === def.items.filter((it) => it.check == null).length) return null;
       if (def.total) s = def.total(s, items);
+      s = Math.max(0, s);
       return { v: String(s), score: s, items, miss, say: `${s} — ${def.say(s)}${miss ? ` (${miss} not filled)` : ''}` };
     }
     if (def.type === 'index') {
@@ -659,5 +861,5 @@ const Classify = (() => {
     };
   }
 
-  return { DEF, applicable, pending, summary, cardHTML, nudgeHTML, open, ask, asiaView, asiaCalc, isSpine, LEVELS, KEY };
+  return { DEF, GROUPS, applicable, pending, summary, cardHTML, nudgeHTML, open, ask, asiaView, asiaCalc, isSpine, LEVELS, KEY };
 })();

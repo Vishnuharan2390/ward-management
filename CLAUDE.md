@@ -275,6 +275,11 @@
 - Case sheet card "Classification & scores" (after comorbidities); rounds card line "📚 For academics" (nudgeHTML, pending only).
   After New case / Edit details with a changed diagnosis: sessionStorage wm.clsAsk → CaseDetail mount → Classify.ask (sheet of pending
   ones; saving one re-opens the sheet while wm.clsChain = that case). Research CSV has a CLASSIFICATION / SCORES column (summary).
+- v259: textbook set (~140, GROUPS by region) — e.g. Evans + Boyd–Griffin + Evans–Jensen, NOF anatomical + Delbet + Singh, Hohl,
+  Hohl & Moore, Fernandez, Melone, Thomas, Colton, Milch, Riseborough–Radin, Rockwood AC, Robinson, Frankel, Anderson–D'Alonzo,
+  Levine–Edwards, Tuli, Wiltse, Graf, Catterall, Wagner, Vancouver, Paprosky, Seddon / Sunderland… "Add another classification / score"
+  select on the card (any of them, any case). Score items can be numbers (num, max/min). Outcome scores (later: true — HHS, KSS knee /
+  function, MEPS, Lysholm, Tegner, Constant, AOFAS, Gartland & Werley, Flynn) are listed under "Outcome scores" and never nagged for.
 - ASIA (ISNCSCI) page #/asia/<case>[/<exam>] (not live): 28 levels × R/L motor (key levels) / LT / PP, VAC, DAP, "normal above, absent
   below" fill; asiaCalc → sensory / motor levels, NLI, UEMS / LEMS, LT / PP totals, AIS A–E, ZPP (A). NT counted as normal (warned).
   c.asia.<id> = {date, when, R, L, vac, dap, note, res, at, by}; a new exam starts from the last one. Post-op exam due when operated
