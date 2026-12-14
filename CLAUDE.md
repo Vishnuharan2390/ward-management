@@ -264,3 +264,18 @@
 - Owners see all units (Store.unitsCases), others their unit. Filters: operated only (default), from/to (DOS or DOA), unit, search.
 - Folder → cases → "Discharge PPT" (built from the case now: dischargeDraft + dischargeDeckState + dischargeDeck, pictures read from
   the case's own unit via st.imgUnit); "Download all discharge PowerPoints (.zip)" (JSZip, STORE); spreadsheet CSV for research.
+
+## Classification & scores + ASIA chart (js/classify.js, Classify)
+- Classify.applicable(c): from researchFolders + regexes on the diagnosis — e.g. Schatzker, Garden/Pauwels, Evans/AO 31A, Gustilo
+  (+ MESS for IIIB/IIIC/mangled), Neer, Gartland (child), Frykman/AO 2R3, Weber/Lauge-Hansen, Sanders/Böhler, Young-Burgess/Tile,
+  Letournel, KL, Ficat, Enneking, Mirels, Pirani, Cierny-Mader… Spine: ASIA chart always + ODI (NDI if cervical); injury → AO Spine TL +
+  TLICS + Denis (cervical: AO subaxial + SLIC); listhesis Meyerding; PIVD Pfirrmann; myelopathy mJOA + Nurick; metastasis SINS + Tokuhashi.
+- Types: pick, parts (AO Spine, Cierny), score (TLICS, SLIC, SINS, MESS…), index (ODI / NDI section scores 0–5 → %; section names
+  only, not the questionnaire text), measure (Böhler). Saved c.classif.<key> = {v, say, score?, items?, note?, at, by}.
+- Case sheet card "Classification & scores" (after comorbidities); rounds card line "📚 For academics" (nudgeHTML, pending only).
+  After New case / Edit details with a changed diagnosis: sessionStorage wm.clsAsk → CaseDetail mount → Classify.ask (sheet of pending
+  ones; saving one re-opens the sheet while wm.clsChain = that case). Research CSV has a CLASSIFICATION / SCORES column (summary).
+- ASIA (ISNCSCI) page #/asia/<case>[/<exam>] (not live): 28 levels × R/L motor (key levels) / LT / PP, VAC, DAP, "normal above, absent
+  below" fill; asiaCalc → sensory / motor levels, NLI, UEMS / LEMS, LT / PP totals, AIS A–E, ZPP (A). NT counted as normal (warned).
+  c.asia.<id> = {date, when, R, L, vac, dap, note, res, at, by}; a new exam starts from the last one. Post-op exam due when operated
+  and no exam dated on/after the surgery date.

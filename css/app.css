@@ -2097,3 +2097,50 @@ html[data-ui="lavender"] .nb-workdone, html[data-ui="amoled"] .nb-workdone, html
 #reminders .rem-opts { display: flex; flex-direction: column; gap: .35rem; margin: .6rem 0; }
 #reminders .rem-opts label { display: flex; gap: .5rem; align-items: flex-start; }
 #reminders .rem-opts input { flex: none; margin-top: .25rem; }
+
+/* ---------- classification & scores (js/classify.js) ---------- */
+.cls-card .cls-row { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; padding: .45rem 0 .45rem .6rem; border-left: 4px solid var(--red); margin: .3rem 0; }
+.cls-card .cls-row.done { border-left-color: var(--ok); }
+.cls-card .cls-n { flex: 1 1 12rem; font-weight: 600; }
+.cls-card .cls-v { flex: 1 1 100%; order: 3; font-size: .92rem; }
+.cls-asia { margin-top: .4rem; }
+.cls-ex { display: block; padding: .3rem .6rem; margin: .2rem 0 .2rem 1rem; border-radius: 6px; background: color-mix(in srgb, var(--ok) 12%, transparent); text-decoration: none; color: inherit; font-size: .9rem; }
+.rd-cls { margin: .5rem 0; display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
+.cls-chip { font-size: .8rem; }
+.cls-sheet .cls-opts, .cls-sheet .cls-it { display: grid; gap: .25rem; border: 0; padding: 0; margin: .4rem 0; }
+.cls-sheet .cls-it legend { font-weight: 700; margin-bottom: .2rem; }
+.cls-sheet .cls-opt, .cls-sheet .cls-check { display: flex; gap: .5rem; align-items: baseline; padding: .45rem .6rem; border: 1px solid var(--line, #ccd); border-radius: 8px; font-weight: 400; cursor: pointer; }
+.cls-sheet .cls-opt input, .cls-sheet .cls-check input { flex: none; }
+.cls-sheet .cls-opt b { min-width: 3.2rem; }
+.cls-sheet .cls-opt:has(input:checked) { background: color-mix(in srgb, var(--ok) 16%, transparent); border-color: var(--ok); }
+.cls-total { font-weight: 700; margin: .5rem 0; font-size: 1.05rem; }
+.cls-ask { display: grid; gap: .4rem; margin: .5rem 0; }
+.cls-idx { display: flex; justify-content: space-between; align-items: center; gap: .5rem; flex-wrap: wrap; padding: .3rem 0; border-bottom: 1px solid var(--line, #dde); }
+.cls-seg { display: flex; gap: .2rem; }
+.cls-seg label { margin: 0; }
+.cls-seg input { position: absolute; opacity: 0; pointer-events: none; }
+.cls-seg span { display: inline-block; min-width: 2rem; text-align: center; padding: .35rem 0; border: 1px solid var(--line, #ccd); border-radius: 6px; font-weight: 600; }
+.cls-seg input:checked + span { background: var(--ok); color: #fff; border-color: var(--ok); }
+
+/* ASIA chart */
+.asia-meta, .asia-quick { display: flex; flex-wrap: wrap; gap: .5rem; align-items: flex-end; margin: .5rem 0; }
+.asia-meta label, .asia-quick label { flex: 1 1 8rem; }
+.asia-grid-wrap { padding: .4rem; overflow-x: auto; }
+.asia-grid { border-collapse: collapse; width: 100%; max-width: 560px; margin: 0 auto; }
+.asia-grid th, .asia-grid td { padding: 1px; text-align: center; font-size: .78rem; }
+.asia-grid thead th { position: sticky; top: 0; background: var(--card); }
+.asia-grid th.lv { font-size: .85rem; white-space: nowrap; padding: 0 .3rem; }
+.asia-grid th.lv small { display: block; font-weight: 400; font-size: .62rem; opacity: .75; white-space: normal; max-width: 6.5rem; }
+.asia-grid tr.key th.lv { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.asia-grid tr:nth-child(even) td, .asia-grid tr:nth-child(even) th.lv { background: color-mix(in srgb, var(--ink, #000) 4%, transparent); }
+.asia-in { width: 2.4rem; min-width: 0; padding: .3rem 0; text-align: center; font-weight: 700; font-size: 1rem; }
+.asia-in.bad { background: color-mix(in srgb, var(--red) 18%, transparent); border-color: var(--red); }
+.asia-yn { display: flex; justify-content: space-between; align-items: center; gap: .5rem; flex-wrap: wrap; margin: .3rem 0; }
+.asia-res { display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-start; }
+.asia-res .kv { flex: 1 1 14rem; margin: 0; }
+.asia-ais { font-size: 1.1rem; padding: .6rem 1rem; border-radius: 10px; background: var(--red); color: #fff; text-align: center; }
+.asia-ais b { display: block; font-size: 2.2rem; line-height: 1; }
+.asia-ais.ais-D, .asia-ais.ais-E { background: var(--ok); }
+.asia-ais.ais-C { background: #e08a00; }
+.warn-text { color: var(--red); }
+@media (max-width: 400px) { .asia-in { width: 2.1rem; font-size: .95rem; } }

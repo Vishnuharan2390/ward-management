@@ -863,6 +863,7 @@ const App = (() => {
         <div class="rd-dx">${esc(c.diagnosis)}</div>${bedsoreLine(c)}${c.comorbid ? `<div class="rd-cm">K/C/O ${esc(c.comorbid)}</div>` : ''}${post ? (c.procedureDone || c.plan ? `<div class="rd-plan">✓ ${esc(c.procedureDone || c.plan)}</div>` : '') : `${c.plan ? `<div class="rd-plan">▸ ${esc(c.plan)}</div>` : ''}${doneHTML(c)}`}
         ${dueHTML(c)}
         ${derangedHTML(c)}
+        ${Classify.nudgeHTML(c)}
         <details class="rd-orders" data-keep="ord-${c.id}"${hasText(c.orders) ? ' open' : ''}>
           <summary>Chief / Assistant orders${hasText(c.orders) ? ` <span class="pill">${String(c.orders).split('\n').filter((l) => l.trim()).length}</span>` : ''}</summary>
           <textarea data-nb="orders" rows="${Math.max(2, lines(c.orders || ''))}" placeholder="Orders given by the Chief / Assistant Professor on rounds">${esc(c.orders || '')}</textarea>
@@ -1685,6 +1686,7 @@ const App = (() => {
             const before = Store.cases[id];
             const changed = Object.keys(data).filter((k) => (before[k] || '') !== data[k]);
             if (changed.length) Store.patch('cases', id, Object.fromEntries(changed.map((k) => [k, data[k]])));
+            if (changed.includes('diagnosis')) try { sessionStorage.setItem('wm.clsAsk', id); } catch { /* ignore */ }
             location.hash = '#/case/' + id;
             return;
           }
@@ -1708,6 +1710,7 @@ const App = (() => {
             location.hash = '#/deck';
             return;
           }
+          try { sessionStorage.setItem('wm.clsAsk', nid); } catch { /* ignore */ }
           location.hash = '#/case/' + nid;
         };
         const del = $('#del', el);
@@ -1911,6 +1914,8 @@ const App = (() => {
 
           <section class="card cm-card" id="cm-card">${comorbCardHTML(c)}</section>
 
+          ${Classify.cardHTML({ id, ...c })}
+
           <section class="card">
             <div class="row-between"><h3>Investigations <span class="pill ${r.ready ? 'ok' : ''}">${r.done}/${r.total}</span></h3>
               <span class="row-acts">${labSets(c).length ? '' : '<button class="btn small" data-add-col>+ Column</button>'}<button class="btn small primary" id="add-set">+ ${labSets(c).length ? 'Repeat investigations' : 'Enter investigations'}</button></span></div>
@@ -2006,6 +2011,8 @@ const App = (() => {
           ${datalist('dl-surgeons', [...new Set(allUnits().flatMap((u) => [u.chief, ...u.aps]))])}${datalist('dl-pg', Store.meta.pgs || [])}`;
       },
       mount(el) {
+        // just saved from Edit details / New case: ask for the classifications that fit
+        try { if (sessionStorage.getItem('wm.clsAsk') === id) { sessionStorage.removeItem('wm.clsAsk'); setTimeout(() => Classify.ask(id), 300); } } catch { /* ignore */ }
         if (!Store.cases[id]) return;
         $('#impl-from-notes', el).onclick = () => {
           const found = extractImplants(Store.cases[id].opNotes);
@@ -3648,11 +3655,11 @@ const App = (() => {
     csv() {
       const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
       const days = (a, b) => (a && b ? Math.round((new Date(b) - new Date(a)) / 864e5) : '');
-      const head = ['UNIT', 'NAME', 'AGE', 'SEX', 'IP NO', 'MODE OF INJURY', 'DIAGNOSIS', 'COMORBIDITIES', 'DOA', 'DATE OF SURGERY', 'DOA TO SURGERY (DAYS)', 'PROCEDURE', 'IMPLANTS', 'SURGEON', 'ASSISTANTS', 'DATE OF DISCHARGE', 'LENGTH OF STAY (DAYS)', 'OUTCOME', 'SCHEME', 'PUS C/S', 'FOLDERS'];
+      const head = ['UNIT', 'NAME', 'AGE', 'SEX', 'IP NO', 'MODE OF INJURY', 'DIAGNOSIS', 'COMORBIDITIES', 'DOA', 'DATE OF SURGERY', 'DOA TO SURGERY (DAYS)', 'PROCEDURE', 'IMPLANTS', 'SURGEON', 'ASSISTANTS', 'DATE OF DISCHARGE', 'LENGTH OF STAY (DAYS)', 'OUTCOME', 'SCHEME', 'PUS C/S', 'FOLDERS', 'CLASSIFICATION / SCORES'];
       const rows = (Research.shown || []).map((c) => [unitLabel(c.unit), c.name, c.age, c.sex, c.ipNo, c.mode, c.diagnosis, c.comorbid, fmtDate(c.doa), operatedOn(c) ? fmtDate(operatedOn(c)) : '', days(c.doa, operatedOn(c)),
         c.procedureDone || c.plan, c.implantsUsed || c.implants, c.surgeon, c.assistants, c.discharge?.dod ? fmtDate(c.discharge.dod) : '', days(c.doa, c.discharge?.dod),
         c.status === 'discharged' ? (DISPOSITIONS[c.discharge?.disposition]?.label || 'Discharge') : statusWord(c), c.scheme, [c.pus?.organism, c.pus?.sensitive].filter(Boolean).join(' — '),
-        researchFolders(c).map((k) => RESEARCH_FOLDERS[k]?.label || 'Not sorted').join('; ')]);
+        researchFolders(c).map((k) => RESEARCH_FOLDERS[k]?.label || 'Not sorted').join('; '), Classify.summary(c)]);
       const f = (location.hash.match(/^#\/research\/(\w+)/) || [])[1];
       const text = '﻿' + [head, ...rows].map((r) => r.map(q).join(',')).join('\r\n');
       offerFile(new File([text], `${(f && RESEARCH_FOLDERS[f]?.label) || 'SEARCH'} - ${rows.length} CASES.csv`.replace(/[\\/:*?"<>|]+/g, ' '), { type: 'text/csv' }));
@@ -5836,6 +5843,7 @@ const App = (() => {
     [/^#\/new\/deck\/([\d-]+)$/, (d) => CaseForm(null, d)],
     [/^#\/case\/(\w+)$/, (id) => CaseDetail(id)],
     [/^#\/case\/(\w+)\/edit$/, (id) => CaseForm(id)],
+    [/^#\/asia\/(\w+)(?:\/(\w+))?$/, (id, ex) => Classify.asiaView(id, ex)],
     [/^#\/ot(\/list)?$/, () => OT],
     [/^#\/discharge\/(\w+)$/, (id) => Discharge(id)],
     [/^#\/(settings|implants)$/, () => Settings],
@@ -5869,7 +5877,7 @@ const App = (() => {
     if ((m = h.match(/^#\/c\/(\w+)$/))) return ConsultCase(m[1]);
     for (const [re, mk] of ROUTES) {
       const m = h.match(re);
-      if (m) return mk(m[1]);
+      if (m) return mk(m[1], m[2]);
     }
     return Dashboard;
   }
