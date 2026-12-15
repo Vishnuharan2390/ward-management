@@ -2420,7 +2420,7 @@ const App = (() => {
   const otWaReady = () => Store.mode === 'firebase' && /^https:\/\//.test(String(Store.meta.waBotUrl || '')) && otWaNumbers().length > 0;
 
   // ---------------------------------------------------------------- OT builder
-  const OT_KEY = 'wm.v1.otDraft';
+  const OT_KEY = (Store.guest ? 'wm.guest.' : 'wm.v1.') + 'otDraft'; // the demo keeps its own
   function otDraft() {
     let d;
     try { d = JSON.parse(localStorage.getItem(OT_KEY)); } catch { /* ignore */ }
@@ -2955,7 +2955,7 @@ const App = (() => {
           $('#ot-xr-wa').textContent = otXrLabel();
           if (st.files) Share.sendWithFiles(st.text, st.files); else Share.send(st.text);
           if (otXrShare) toast(`Next: ${otXrShare.steps[otXrShare.i].say} — tap the button again after sending.`, 5000);
-          else { toast('All cases sent.', 3000); try { localStorage.setItem('wm.v1.xrSent', todayISO()); } catch { /* ignore */ } }
+          else { toast('All cases sent.', 3000); try { localStorage.setItem((Store.guest ? 'wm.guest.' : 'wm.v1.') + 'xrSent', todayISO()); } catch { /* ignore */ } }
           return;
         }
         const btn = $('#ot-xr-wa');
@@ -3023,7 +3023,7 @@ const App = (() => {
         toast('Collecting X-rays, CT and MRI…', 8000);
         keepRecord('otxray', { key: dd.date, title: `OT list X-rays — ${fmtDate(dd.date)}`, cases, args: [cases, dd] });
         await otXrays(cases, dd);
-        try { localStorage.setItem('wm.v1.xrSent', todayISO()); } catch { /* ignore */ }
+        try { localStorage.setItem((Store.guest ? 'wm.guest.' : 'wm.v1.') + 'xrSent', todayISO()); } catch { /* ignore */ }
       };
     },
   };
@@ -3362,7 +3362,7 @@ const App = (() => {
   const surgeryDate = (c) => c.surgeryDate || c.otDate || c.discharge?.dos || '';
   const isOperated = (c) => !!(c.surgeryDate || hasText(c.opNotes) || hasText(c.procedureDone) || c.deckStatus === 'OPERATED'
     || caseImages(c.id, 'poxray').length || ((c.status === 'postop' || c.status === 'discharged') && c.otDate));
-  const POSTOP_SEL = 'wm.v1.postopSel';
+  const POSTOP_SEL = (Store.guest ? 'wm.guest.' : 'wm.v1.') + 'postopSel';
   const postopSel = () => { try { return JSON.parse(localStorage.getItem(POSTOP_SEL)) || []; } catch { return []; } };
   const setPostopSel = (ids) => { try { localStorage.setItem(POSTOP_SEL, JSON.stringify(ids)); } catch { /* ignore */ } };
 
@@ -4607,6 +4607,13 @@ const App = (() => {
       const members = Object.values(Store.members).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
       return `
         <h2>Settings</h2>
+        <div class="card demo-card">
+          <h3>🎬 Demo mode</h3>
+          ${Store.guest ? `<p>You are in <b>demo mode</b> — 23 made-up patients, on this phone only. Nothing you do here reaches the unit's data.</p>
+            <div class="actions"><button type="button" class="btn primary" data-guest-exit>Leave demo mode</button><button type="button" class="btn" data-demo-start>↻ Start the demo afresh</button></div>`
+          : `<p class="muted small">For showing the app: one made-up patient of every kind (pre-op, posted, post-op, every transfer, discharged; trauma, spine with ASIA charts, paeds, arthroplasty, arthroscopy, tumour, infection, pelvis…) with everything filled in. Kept apart on this phone — your real patients are untouched and come back when you leave.</p>
+            <div class="actions"><button type="button" class="btn primary" data-demo-start>▶ Start demo mode</button></div>`}
+        </div>
         <form class="card form" id="prof">
           <fieldset><legend>You (on this device)</legend>
             <label>Your name<input name="name" value="${esc(p.name)}"></label>
@@ -4669,7 +4676,7 @@ const App = (() => {
         </div>` : ''}
         <div class="card">
           <h3>Sharing</h3>
-          ${Store.guest ? '<p><b>Guest demo.</b> These are sample patients, on this phone only. <button class="btn small" data-guest-exit>Leave the demo</button></p>' : Store.mode === 'local'
+          ${Store.guest ? '<p><b>Demo mode.</b> These are made-up patients, on this phone only. <button class="btn small" data-guest-exit>Leave demo mode</button></p>' : Store.mode === 'local'
             ? (window.WARD_CONFIG?.firebase
               ? '<p>This copy was opened as a file, so it runs in <b>local mode</b>: data stays in this browser only. For live sharing, open <b>https://callus-madurai.pages.dev/</b> (or <b>https://vishnuharan2390.github.io/ward-management/</b>) instead.</p>'
               : '<p>Running in <b>local mode</b>: data lives only in this browser. To share with your HS and PGs, connect Firebase — see <b>README.md</b>.</p>')
@@ -5955,9 +5962,19 @@ const App = (() => {
     paintNav();
     updateSync();
     if (Store.guest && !$('#guest-bar')) {
-      $('header.top').insertAdjacentHTML('afterend', '<div id="guest-bar">Guest demo — sample patients only · <button type="button" class="link" data-guest-exit>Leave</button></div>');
+      $('header.top').insertAdjacentHTML('afterend', '<div id="guest-bar">🎬 Demo mode — made-up patients only · <button type="button" class="link" data-guest-exit>Leave demo</button></div>');
     }
   }
+  // Demo mode: wipe any earlier demo data (its own storage prefix + picture database), then reload into it
+  document.addEventListener('click', async (e) => {
+    if (!e.target.closest('[data-demo-start]')) return;
+    if (Store.guest && !confirm('Start the demo afresh? Changes made in the demo are thrown away.')) return;
+    try { Object.keys(localStorage).filter((k) => k.startsWith('wm.guest.')).forEach((k) => localStorage.removeItem(k)); } catch { /* ignore */ }
+    await new Promise((res) => { try { const r = indexedDB.deleteDatabase('ward-images-guest'); r.onsuccess = r.onerror = r.onblocked = () => res(); setTimeout(res, 1500); } catch { res(); } });
+    try { localStorage.setItem('wm.guest', '1'); } catch { /* ignore */ }
+    location.hash = '#/home';
+    location.reload();
+  });
   document.addEventListener('click', (e) => {
     if (!e.target.closest('[data-guest-exit]')) return;
     try { localStorage.removeItem('wm.guest'); } catch { /* ignore */ }

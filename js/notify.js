@@ -83,7 +83,7 @@ const Notify = (() => {
     const tom = typeof todayISO === 'function' ? todayISO(1) : '';
     const ids = new Set();
     try {
-      const d = JSON.parse(localStorage.getItem('wm.v1.otDraft') || 'null');
+      const d = JSON.parse(localStorage.getItem((Store.guest ? 'wm.guest.' : 'wm.v1.') + 'otDraft') || 'null');
       if (d && (d.date || tom) === tom) (d.selected || []).forEach((id) => ids.add(id));
     } catch { /* no draft */ }
     for (const [id, c] of Object.entries(Store.cases || {})) if (c.status === 'posted' && c.otDate === tom) ids.add(id);
@@ -99,7 +99,7 @@ const Notify = (() => {
 
   // ---- pre-op radiographs to the group: same day, 14:30, 16:00, 18:00 — stops once sent (app.js sets wm.v1.xrSent)
   const XR_SLOTS = [['xr1', 14 * 60 + 30], ['xr2', 16 * 60], ['xr3', 18 * 60]];
-  const xrSent = () => { try { return localStorage.getItem('wm.v1.xrSent') === today(); } catch { return false; } };
+  const xrSent = () => { try { return localStorage.getItem((Store.guest ? 'wm.guest.' : 'wm.v1.') + 'xrSent') === today(); } catch { return false; } };
   function xray(slotLabel) {
     const list = otCasesTomorrow();
     if (!list.length) return false;

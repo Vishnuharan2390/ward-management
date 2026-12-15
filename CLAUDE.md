@@ -55,6 +55,10 @@
 - Gate → "Look around as a guest" sets `localStorage wm.guest=1`: forced local mode, own storage prefix `wm.guest.` and
   IndexedDB `ward-images-guest`, seeded with sample patients by js/demo.js. Never touches Firebase.
 - Removal steps are at the top of js/demo.js.
+- Demo mode (same machinery, for showing the app): Settings → "🎬 Demo mode" → "▶ Start demo mode" (data-demo-start) wipes wm.guest.* and the
+  ward-images-guest database, sets wm.guest=1 and reloads; Demo.seed makes 23 full cases (d1–d23: every ward / transfer / discharged, every
+  specialty; labs, comorbidities + charts, opinions, tasks, orders, work done, op notes, classifications, ASIA exams via Classify.asiaCalc,
+  demo films). "Leave demo" (data-guest-exit) returns to the real data. OT draft / xrSent / postopSel keys use the wm.guest. prefix in demo.
 
 ## Logo
 - The emblem is the Andry tree (assets/andry-tree.svg, the original thin drawing; title bar + hospital panel via CSS mask, .brand-ico 22×27,
