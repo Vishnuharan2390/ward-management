@@ -4612,6 +4612,7 @@ const App = (() => {
           ${Store.guest ? `<p>You are in <b>demo mode</b> — 23 made-up patients, on this phone only. Nothing you do here reaches the unit's data.</p>
             <div class="actions"><button type="button" class="btn primary" data-guest-exit>Leave demo mode</button><button type="button" class="btn" data-demo-start>↻ Start the demo afresh</button></div>`
           : `<p class="muted small">For showing the app: one made-up patient of every kind (pre-op, posted, post-op, every transfer, discharged; trauma, spine with ASIA charts, paeds, arthroplasty, arthroscopy, tumour, infection, pelvis…) with everything filled in. Kept apart on this phone — your real patients are untouched and come back when you leave.</p>
+            <label class="demo-real"><input type="checkbox" id="demo-real" ${demoReal() ? 'checked' : ''}> Use the unit's real radiographs and pictures (matched to each demo patient by diagnosis — X-ray, CT, MRI, wound, post-op). Copied to this phone only; a film with a name printed on it will show that name.</label>
             <div class="actions"><button type="button" class="btn primary" data-demo-start>▶ Start demo mode</button></div>`}
         </div>
         <form class="card form" id="prof">
@@ -5965,10 +5966,23 @@ const App = (() => {
       $('header.top').insertAdjacentHTML('afterend', '<div id="guest-bar">🎬 Demo mode — made-up patients only · <button type="button" class="link" data-guest-exit>Leave demo</button></div>');
     }
   }
+  const demoReal = () => { try { return localStorage.getItem('wm.demoReal') !== '0'; } catch { return true; } };
   // Demo mode: wipe any earlier demo data (its own storage prefix + picture database), then reload into it
   document.addEventListener('click', async (e) => {
     if (!e.target.closest('[data-demo-start]')) return;
+    const btn = e.target.closest('[data-demo-start]');
     if (Store.guest && !confirm('Start the demo afresh? Changes made in the demo are thrown away.')) return;
+    if (!Store.guest) {
+      // still in the real app: copy matching real pictures for the demo (or forget old copies)
+      const box = $('#demo-real');
+      if (box) { try { localStorage.setItem('wm.demoReal', box.checked ? '1' : '0'); } catch { /* ignore */ } }
+      if (demoReal()) {
+        btn.disabled = true;
+        btn.textContent = 'Copying real pictures…';
+        const n = await Demo.collectReal((d, t) => { btn.textContent = `Copying real pictures ${d}/${t}…`; }).catch(() => 0);
+        toast(n ? `${n} real pictures copied for the demo` : 'No matching real pictures — using drawn films');
+      } else await Demo.clearReal();
+    }
     try { Object.keys(localStorage).filter((k) => k.startsWith('wm.guest.')).forEach((k) => localStorage.removeItem(k)); } catch { /* ignore */ }
     await new Promise((res) => { try { const r = indexedDB.deleteDatabase('ward-images-guest'); r.onsuccess = r.onerror = r.onblocked = () => res(); setTimeout(res, 1500); } catch { res(); } });
     try { localStorage.setItem('wm.guest', '1'); } catch { /* ignore */ }

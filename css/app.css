@@ -2158,3 +2158,5 @@ html[data-ui="lavender"] .nb-workdone, html[data-ui="amoled"] .nb-workdone, html
 .derm-row { display: grid; grid-template-columns: 3.2rem 1fr; gap: .4rem; padding: .45rem .6rem; border-bottom: 1px solid var(--line, #dde); font-size: .92rem; }
 .derm-row.on { background: color-mix(in srgb, var(--ok) 18%, transparent); }
 .derm-myo { font-size: .82rem; opacity: .8; margin-top: .15rem; }
+.demo-real { display: flex; gap: .5rem; align-items: flex-start; font-size: .88rem; margin: .4rem 0 .2rem; }
+.demo-real input { width: auto; margin-top: .2rem; flex: none; }

@@ -58,7 +58,11 @@
 - Demo mode (same machinery, for showing the app): Settings → "🎬 Demo mode" → "▶ Start demo mode" (data-demo-start) wipes wm.guest.* and the
   ward-images-guest database, sets wm.guest=1 and reloads; Demo.seed makes 23 full cases (d1–d23: every ward / transfer / discharged, every
   specialty; labs, comorbidities + charts, opinions, tasks, orders, work done, op notes, classifications, ASIA exams via Classify.asiaCalc,
-  demo films). "Leave demo" (data-guest-exit) returns to the real data. OT draft / xrSent / postopSel keys use the wm.guest. prefix in demo.
+  demo films). "Leave demo" (data-guest-exit) returns to the real data.
+- Real pictures in the demo (Settings checkbox #demo-real, localStorage wm.demoReal, on by default): "Start demo mode" from the real app runs
+  Demo.collectReal — Demo.planReal matches the unit's cases (diagnosis/plan/procedure regexes, MATCH per demo case, tighter first) and picture
+  kind (SAME) to the PICS slots, copies the data into IndexedDB ward-demo-pics (kept across "afresh"; cleared when unticked); Demo.seed uses
+  them (caption = slot label) instead of the drawn films; slots marked null are filled only by a real picture. OT draft / xrSent / postopSel keys use the wm.guest. prefix in demo.
 
 ## Logo
 - The emblem is the Andry tree (assets/andry-tree.svg, the original thin drawing; title bar + hospital panel via CSS mask, .brand-ico 22×27,

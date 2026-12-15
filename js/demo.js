@@ -197,17 +197,124 @@ const Demo = (() => {
     Store.create('updates', 'u1', { caseId: 'd1', name: 'MURUGAN', text: 'CBC: Hb 10.1, RBS 168', by: 'DR. DEMO (House Surgeon)', role: 'hs', at: ago(2) });
     Store.create('updates', 'u2', { caseId: 'd6', name: 'KAMALA', text: 'DRAIN REMOVAL — done', by: 'DR. DEMO (House Surgeon)', role: 'hs', at: ago(1) });
     Store.create('updates', 'u3', { caseId: 'd17', name: 'MUNIYANDI', text: 'RFT: urea 64, creat 2.1', by: 'DR. DEMO (House Surgeon)', role: 'hs', at: ago(5) });
-    const pics = [
-      ['d1', 'xray', 'X-RAY PELVIS WITH BOTH HIPS'], ['d2', 'xray', 'X-RAY RIGHT HIP'], ['d2', 'ct', 'CT RIGHT HIP'], ['d3', 'xray', 'X-RAY RIGHT FOREARM'],
-      ['d4', 'xray', 'X-RAY DL SPINE'], ['d4', 'ct', 'CT DL SPINE'], ['d4', 'mri', 'MRI DL SPINE'], ['d5', 'xray', 'X-RAY LEFT ELBOW'], ['d7', 'mri', 'MRI LEFT KNEE', false],
-      ['d11', 'xray', 'X-RAY RIGHT KNEE'], ['d11', 'ct', 'CT RIGHT KNEE'], ['d12', 'xray', 'X-RAY RIGHT ANKLE'], ['d13', 'xray', 'X-RAY LEFT HEEL'], ['d13', 'ct', 'CT LEFT CALCANEUM'],
-      ['d14', 'xray', 'X-RAY PELVIS'], ['d14', 'ct', 'CT PELVIS'], ['d15', 'xray', 'X-RAY PELVIS'], ['d16', 'xray', 'X-RAY LEFT WRIST'], ['d16', 'mri', 'MRI LEFT WRIST', false],
-      ['d17', 'wound', 'WOUND RIGHT FOOT', false], ['d17', 'xray', 'X-RAY RIGHT FOOT'], ['d19', 'mri', 'MRI LS SPINE', false], ['d20', 'xray', 'X-RAY RIGHT LEG (NAIL IN SITU)', false],
-      ['d6', 'xray', 'PRE-OP X-RAY KNEE', false], ['d6', 'poxray', 'POST-OP X-RAY KNEE', false], ['d8', 'xray', 'X-RAY RIGHT FEMUR'], ['d8', 'poxray', 'POST-OP X-RAY FEMUR', false],
-      ['d23', 'xray', 'X-RAY RIGHT SHOULDER'], ['d23', 'poxray', 'POST-OP X-RAY SHOULDER', false], ['d9', 'wound', 'WOUND LEFT LEG', false], ['d9', 'xray', 'X-RAY LEFT LEG'],
-      ['d10', 'poxray', 'POST-OP X-RAY HIP', false], ['d18', 'xray', 'X-RAY CERVICAL SPINE'], ['d18', 'mri', 'MRI CERVICAL SPINE'], ['d21', 'xray', 'X-RAY LEFT WRIST'], ['d21', 'poxray', 'POST-OP X-RAY WRIST', false],
-    ];
-    for (const [id, kind, label, broken] of pics) await Store.addImage(id, kind, film(label, broken !== false), 'DEMO');
+    const real = await stagedLoad();
+    for (const [id, kind, label, broken] of PICS) {
+      const r = real[slotKey(id, kind, label)];
+      if (r) await Store.addImage(id, kind, r.data, label);
+      else if (broken !== null) await Store.addImage(id, kind, film(label, broken !== false), 'DEMO');
+    }
   }
-  return { seed };
+
+  // ---- Real pictures in the demo: on "Start demo mode" (still in the real app) the unit's own uploaded pictures are
+  // matched to the demo patients by diagnosis + picture type and copied into a small database on this phone
+  // (ward-demo-pics). The demo then uses them instead of the drawn films. Nothing is uploaded anywhere.
+  // [case, kind, label, broken?] — broken: null = only if a real picture is found (no drawn film)
+  const PICS = [
+    ['d1', 'xray', 'X-RAY PELVIS WITH BOTH HIPS'], ['d2', 'xray', 'X-RAY RIGHT HIP'], ['d2', 'ct', 'CT RIGHT HIP'], ['d3', 'xray', 'X-RAY RIGHT FOREARM'],
+    ['d4', 'xray', 'X-RAY DL SPINE'], ['d4', 'ct', 'CT DL SPINE'], ['d4', 'mri', 'MRI DL SPINE'], ['d5', 'xray', 'X-RAY LEFT ELBOW'], ['d7', 'mri', 'MRI LEFT KNEE', false],
+    ['d11', 'xray', 'X-RAY RIGHT KNEE'], ['d11', 'ct', 'CT RIGHT KNEE'], ['d12', 'xray', 'X-RAY RIGHT ANKLE'], ['d13', 'xray', 'X-RAY LEFT HEEL'], ['d13', 'ct', 'CT LEFT CALCANEUM'],
+    ['d14', 'xray', 'X-RAY PELVIS'], ['d14', 'ct', 'CT PELVIS'], ['d15', 'xray', 'X-RAY PELVIS'], ['d16', 'xray', 'X-RAY LEFT WRIST'], ['d16', 'mri', 'MRI LEFT WRIST', false],
+    ['d17', 'wound', 'WOUND RIGHT FOOT', false], ['d17', 'xray', 'X-RAY RIGHT FOOT'], ['d19', 'mri', 'MRI LS SPINE', false], ['d20', 'xray', 'X-RAY RIGHT LEG (NAIL IN SITU)', false],
+    ['d6', 'xray', 'PRE-OP X-RAY KNEE', false], ['d6', 'poxray', 'POST-OP X-RAY KNEE', false], ['d8', 'xray', 'X-RAY RIGHT FEMUR'], ['d8', 'poxray', 'POST-OP X-RAY FEMUR', false],
+    ['d23', 'xray', 'X-RAY RIGHT SHOULDER'], ['d23', 'poxray', 'POST-OP X-RAY SHOULDER', false], ['d9', 'wound', 'WOUND LEFT LEG', false], ['d9', 'xray', 'X-RAY LEFT LEG'],
+    ['d10', 'poxray', 'POST-OP X-RAY HIP', false], ['d18', 'xray', 'X-RAY CERVICAL SPINE'], ['d18', 'mri', 'MRI CERVICAL SPINE'], ['d21', 'xray', 'X-RAY LEFT WRIST'], ['d21', 'poxray', 'POST-OP X-RAY WRIST', false],
+    // real pictures only
+    ['d1', 'ct', 'CT HIP', null], ['d3', 'prxray', 'POST-REDUCTION X-RAY FOREARM', null], ['d5', 'prxray', 'POST-REDUCTION X-RAY ELBOW', null], ['d7', 'xray', 'X-RAY LEFT KNEE', null],
+    ['d10', 'xray', 'PRE-OP X-RAY HIP', null], ['d12', 'ct', 'CT ANKLE', null], ['d15', 'ct', 'CT PELVIS', null], ['d19', 'xray', 'X-RAY LS SPINE', null], ['d22', 'wound', 'CLINICAL PICTURE FEET', null],
+    ['d8', 'powound', 'POST-OP WOUND THIGH', null], ['d6', 'powound', 'POST-OP WOUND KNEE', null], ['d9', 'xray', 'X-RAY LEG WITH EXTERNAL FIXATOR', null], ['d17', 'mri', 'MRI FOOT', null],
+    ['d11', 'mri', 'MRI KNEE', null], ['d16', 'ct', 'CT WRIST', null], ['d21', 'xray', 'X-RAY WRIST LATERAL', null], ['d23', 'ct', 'CT SHOULDER', null],
+  ];
+  // what a real case must say (diagnosis, plan, procedure) to lend its pictures to each demo patient
+  const MATCH = {
+    d1: [/NECK OF (THE )?FEMUR|\bNOF\b|FEMORAL NECK|SUBCAPITAL|TRANSCERVICAL/, /INTERTROCH|TROCHANTER/],
+    d2: [/INTER ?TROCH|\bIT\b.*(FRACTURE|#)|PERTROCH|TROCHANTERIC/],
+    d3: [/BOTH BONES?.*FOREARM|FOREARM.*BOTH BONES?|RADIUS.*ULNA|ULNA.*RADIUS|BBFA/],
+    d4: [/BURST|WEDGE COMPRESSION|\b(D|T)1[0-2]\b|\bL[1-2]\b.*(FRACTURE|#)|DORSO ?LUMBAR|THORACO ?LUMBAR/, /SPINE|SPINAL|VERTEBRA/],
+    d5: [/SUPRACONDYLAR.*HUMERUS|HUMERUS.*SUPRACONDYLAR|SCH\b/],
+    d6: [/\bTKR\b|\bTKA\b|TOTAL KNEE|KNEE REPLACEMENT|OA (OF )?(BOTH |B\/L |RIGHT |LEFT |RT |LT )?KNEE|OSTEOARTHRITIS.*KNEE/],
+    d7: [/\bACL\b|ANTERIOR CRUCIATE|MENISC/],
+    d8: [/SHAFT.*FEMUR|FEMUR.*SHAFT|FEMORAL SHAFT|SUBTROCH/],
+    d9: [/GUSTILO|OPEN.*(TIBIA|LEG)|COMPOUND.*(TIBIA|LEG)|IIIB/, /SHAFT.*TIBIA|TIBIA.*SHAFT|BOTH BONES?.*LEG/],
+    d10: [/HEMI ?ARTHROPLASTY|BIPOLAR|AUSTIN MOORE|\bAMP\b|\bTHR\b|TOTAL HIP/, /NECK OF (THE )?FEMUR|\bNOF\b/],
+    d11: [/PLATEAU|SCHATZKER|BICONDYLAR.*TIBIA/],
+    d12: [/MALLEOL|ANKLE|PILON|WEBER/],
+    d13: [/CALCAN/],
+    d14: [/ACETAB/],
+    d15: [/PELVI|PUBIC|PUBIS|SACRO ?ILIAC|\bSI JOINT|OPEN BOOK|SYMPHYSIS/],
+    d16: [/GIANT CELL|\bGCT\b|TUMOU?R|OSTEOSARCOMA|ENCHONDROMA|CYST|NEOPLAS|METASTA/],
+    d17: [/DIABETIC FOOT|ULCER|OSTEOMYELITIS|CELLULITIS|ABSCESS|GANGRENE|INFECT/],
+    d18: [/CERVICAL|\bC[2-7]\b.*(FRACTURE|#|DISLOCATION|LISTHESIS)|QUADRI/],
+    d19: [/PIVD|DISC (PROLAPSE|BULGE|HERNIA)|LUMBAR CANAL|\bLCS\b|LISTHESIS|SCIATICA/, /LUMBAR|LS SPINE/],
+    d20: [/IMPLANT (EXIT|REMOVAL)|REMOVAL OF IMPLANT|\bROI\b|NAIL IN SITU/],
+    d21: [/DISTAL (END )?(OF )?RADIUS|\bDER\b|COLLES|SMITH|BARTON|WRIST/],
+    d22: [/CTEV|CLUB ?FOOT|TALIPES/],
+    d23: [/PROXIMAL (END )?(OF )?HUMERUS|NECK OF HUMERUS|SURGICAL NECK|PHILOS|GREATER TUBEROSITY/, /HUMERUS|SHOULDER/],
+  };
+  const SAME = { xray: ['xray', 'prxray'], prxray: ['prxray'], ct: ['ct'], mri: ['mri'], wound: ['wound'], poxray: ['poxray'], powound: ['powound'] };
+  const slotKey = (id, kind, label) => `${id}|${kind}|${label}`;
+  let sdbP = null;
+  function sdb() {
+    sdbP ||= new Promise((res, rej) => {
+      const r = indexedDB.open('ward-demo-pics', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('pics', { keyPath: 'k' });
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+    return sdbP;
+  }
+  async function sdo(method, arg) {
+    const db = await sdb();
+    return new Promise((res, rej) => {
+      const tx = db.transaction('pics', method === 'getAll' ? 'readonly' : 'readwrite');
+      const r = tx.objectStore('pics')[method](arg);
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+  }
+  async function stagedLoad() {
+    try { return Object.fromEntries((await sdo('getAll')).map((r) => [r.k, r])); } catch { return {}; }
+  }
+  const caseText = (c) => [c.diagnosis, c.plan, c.procedure, c.procedureDone].filter(Boolean).join(' ').toUpperCase();
+  // Which real pictures would go where: [{ k, src, kind }] — the best fitting unused picture per demo slot.
+  function planReal(cases) {
+    const all = Object.entries(cases || {}).filter(([, c]) => c && c.images && Object.keys(c.images).length);
+    const used = new Set();
+    const out = [];
+    for (const [id, kind, label] of PICS) {
+      const res = MATCH[id] || [];
+      let pick = null;
+      // first regex is the exact fracture / disease, later ones are looser fallbacks
+      for (const re of res) {
+        for (const [, c] of all) {
+          if (!re.test(caseText(c))) continue;
+          const imgs = Object.entries(c.images).filter(([iid, m]) => !used.has(iid) && SAME[kind].includes(m?.kind)).sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
+          if (imgs.length) { pick = imgs[0][0]; break; }
+        }
+        if (pick) break;
+      }
+      if (pick) { used.add(pick); out.push({ k: slotKey(id, kind, label), src: pick, kind }); }
+    }
+    return out;
+  }
+  // Copy them onto this phone (run while signed in, before switching to the demo). Old copies are replaced.
+  async function collectReal(onProgress) {
+    const plan = planReal(Store.cases);
+    try { await sdo('clear'); } catch { return 0; }
+    let done = 0, got = 0;
+    const todo = plan.slice();
+    const work = async () => {
+      while (todo.length) {
+        const p = todo.shift();
+        const data = await Promise.race([Store.getImage(p.src).catch(() => null), new Promise((r) => setTimeout(() => r(null), 25000))]);
+        if (data) { await sdo('put', { k: p.k, data, kind: p.kind }).catch(() => {}); got++; }
+        onProgress?.(++done, plan.length);
+      }
+    };
+    await Promise.all([work(), work(), work(), work()]);
+    return got;
+  }
+  async function realCount() { return Object.keys(await stagedLoad()).length; }
+  async function clearReal() { try { await sdo('clear'); } catch { /* ignore */ } }
+
+  return { seed, collectReal, realCount, clearReal, planReal };
 })();
