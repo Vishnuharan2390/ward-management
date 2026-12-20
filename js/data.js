@@ -1090,9 +1090,14 @@ const ANTIBIOTICS = [
 ];
 const PELVIS_RE = /\b(pelvi[sc]|acetabul\w*|sacr\w*|ilium|iliac|pubic|pubis|rami|ramus|ischi\w*|coccy\w*|symphysis|si joint|open book|vertical shear|apc\s*(i{1,3}|[1-3])|lc\s*(i{1,3}|[1-3]))\b/i;
 const isSpinePelvis = (c) => /\b(spine|spinal|vertebra|vertebral|cervical spine|dorsal|lumbar|thoracolumbar|[CDTL]\d{1,2}\b)/i.test(`${c.diagnosis || ''} ${c.plan || ''}`) || PELVIS_RE.test(`${c.diagnosis || ''} ${c.plan || ''}`);
-// Bed-sore risk: spine, pelvis / acetabulum, neck of femur, intertrochanteric / subtrochanteric.
+// Bed-sore risk (owner, 20 Dec 2026): spine fractures / injuries (and paraplegia / quadriplegia) and pelvic / acetabular fractures only —
+// not neck of femur or trochanteric fractures, not elective spine (PIVD, canal stenosis).
 const BEDSORE_SITES = ['SACRUM', 'RIGHT HEEL', 'LEFT HEEL', 'RIGHT TROCHANTER', 'LEFT TROCHANTER', 'SCAPULAE', 'OCCIPUT', 'OTHER'];
-const bedsoreRisk = (c) => isSpinePelvis(c) || /\b(NECK (OF )?(THE )?FEMUR|FEMORAL NECK|NOF|INTER\s*TROCHANTER\w*|PER\s*TROCHANTER\w*|SUB\s*TROCHANTER\w*|\bIT FEMUR|IT FRACTURE)\b/i.test(`${c.diagnosis || ''} ${c.plan || ''}`);
+const bedsoreRisk = (c) => {
+  const t = `${c.diagnosis || ''} ${c.plan || ''}`;
+  if (PELVIS_RE.test(t)) return true;
+  return isSpinePelvis(c) && /FRACTURE|#|BURST|WEDGE|COMPRESSION|DISLOCATION|INJURY|TRAUMA|CORD|PARAPLEGI|QUADRIPLEGI|TETRAPLEGI|PARAPARESIS|QUADRIPARESIS|ODONTOID|HANGMAN|JEFFERSON|CHANCE/i.test(t);
+};
 // Today's check is kept per day: c.bedsore.bs_20261118 = { status: 'none' | 'present', sites, grade, by, at }
 const bedsoreKey = (iso = todayISO()) => 'bs_' + iso.replace(/-/g, '');
 const isCompound = (c) => /\b(compound|open (fracture|#)|gustilo|grade\s*(i{1,3}|[1-3])[abc]?\b)/i.test(c.diagnosis || '');

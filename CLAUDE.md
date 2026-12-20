@@ -92,6 +92,8 @@
 - Custom investigation rows (.custom-row): the normal range gets the widest column, a whole row on phones.
 
 ## Rounds alerts
+- Bed sore check (bedsoreHTML / bedsoreLine in js/app.js, bedsoreRisk in js/data.js): ONLY pelvic / acetabular fractures (PELVIS_RE) and spine
+  fractures / injuries / paraplegia (isSpinePelvis + injury words) — not NOF / trochanteric, not PIVD / canal stenosis (owner, 20 Dec 2026).
 - Rounds card: "Deranged" panel (derangedList in js/data.js, derangedHTML in js/app.js) + "Repeat X" chips; ⚠ in the patient jump list.
 - Positive HBsAg / HCV / HIV → diagnosis gets "(HBsAg+/HCV+/PLHA)" (diagnosisWithViral, kept in sync inside tagSpecs).
 
