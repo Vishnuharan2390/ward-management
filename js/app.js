@@ -1235,8 +1235,7 @@ const App = (() => {
             ${W.arrResult || ''}
           </div>
         </details>
-        <div class="table-wrap">${W.detailed ? detailed : notebook}</div>
-        <details class="help" data-keep="ward-help"><summary>How this page works</summary><p class="muted small">Tap a name or diagnosis to open the case. Patients posted for OT show (POSTED) and a lightly shaded row. In the notebook, type straight into the boxes: <b>Investigation</b> (what to send or repeat) and <b>Opinion / To-do</b> — one per line; a line with “OPINION” or a department name becomes an opinion on the e-case sheet, any other line a pending work; delete a line once it’s done. Assessment and scheme are the same as on the e-case sheet and OT list. Red bold = outside the normal range. Detailed shows the most recent value of each investigation (hover or long-press for its date). Any empty investigation except ESR, qCRP and pus C/S counts as pending.</p></details>`;
+        <div class="table-wrap">${W.detailed ? detailed : notebook}</div>`;
     },
     mount(el) {
       document.body.classList.toggle('rounds-mode', W.layout === '2');
@@ -5931,6 +5930,22 @@ const App = (() => {
     if (box) box.hidden = !e.target.value || e.target.value === 'Assessed';
   });
 
+  // which "ℹ How to use this page" text (js/page-help.js) goes under this page
+  function helpKey(v) {
+    const h = location.hash || '#/';
+    const one = [[Dashboard, 'cases'], [Ward, 'ward'], [PostWard, 'postward'], [OT, 'ot'], [Deck, 'deck'], [PostOp, 'postop'], [Settings, 'settings'],
+      [Home, 'home'], [Todo, 'todo'], [Updates, 'updates'], [Census, 'census'], [Records, 'records'], [Research, 'research'], [SpecTab, 'spec'],
+      [SchemeTab, 'scheme'], [Folders, 'folders']].find(([x]) => x === v);
+    if (one) return one[1];
+    if (Object.values(TransferTabs).includes(v)) return 'transfer';
+    if (/^#\/case\/\w+$/.test(h)) return 'case';
+    if (/^#\/c\/\w+$/.test(h)) return 'consult';
+    if (/^#\/(new|case\/\w+\/edit)\b/.test(h)) return 'form';
+    if (/^#\/asia\//.test(h)) return 'asia';
+    if (/^#\/discharge\//.test(h)) return 'discharge';
+    if (/^#\/import\b/.test(h)) return 'import';
+    return '';
+  }
   function render() {
     deferred = false;
     document.body.classList.remove('rounds-mode'); // the ward view puts it back while rounds are on
@@ -5951,7 +5966,7 @@ const App = (() => {
     const keepOpen = same ? $$('details[data-keep][open]', App.el).map((d) => d.dataset.keep) : [];
     const fresh = document.createElement('main');
     fresh.id = 'view';
-    fresh.innerHTML = v.render();
+    fresh.innerHTML = v.render() + PageHelp.html(helpKey(v));
     App.el.replaceWith(fresh);
     App.el = fresh;
     keepOpen.forEach((k) => { const d = fresh.querySelector(`details[data-keep="${k}"]`); if (d) d.open = true; });

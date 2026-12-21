@@ -184,6 +184,11 @@
 - The note has NO diagnosis / procedure / implants header (those are the boxes above); "Write OT notes" also fills Implants used.
 - Surgeons and assistant surgeons: one box each + "+ Surgeon" / "+ Assistant surgeon" (staffHTML), saved comma-joined in surgeon / assistants.
 
+## "ℹ How to use this page" (js/page-help.js, PageHelp)
+- render() in js/app.js appends PageHelp.html(helpKey(v)) under every page: <details class="page-help" data-keep>, closed by default,
+  bullets per page key (home, cases, ward, postward, transfer, case, consult, form, asia, ot, deck, postop, discharge, import, todo,
+  updates, folders, census, records, research, spec, scheme, settings). Update the text when a page's buttons change. Not printed.
+
 ## Back button + pull to refresh
 - js/nav-gestures.js: ‹ #back-btn in the title bar (history.back through in-app pages, sessionStorage wm.navStack; hidden on the
   start page with nothing behind it). Pull down from the top of a page (> 80px) reloads it; not in rounds mode, modals or text boxes.

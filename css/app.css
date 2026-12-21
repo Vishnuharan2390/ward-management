@@ -2160,3 +2160,12 @@ html[data-ui="lavender"] .nb-workdone, html[data-ui="amoled"] .nb-workdone, html
 .derm-myo { font-size: .82rem; opacity: .8; margin-top: .15rem; }
 .demo-real { display: flex; gap: .5rem; align-items: flex-start; font-size: .88rem; margin: .4rem 0 .2rem; }
 .demo-real input { width: auto; margin-top: .2rem; flex: none; }
+/* "ℹ How to use this page" (js/page-help.js) — bottom of every page */
+details.page-help { margin: 1.4rem 0 .6rem; border-top: 1px dashed var(--line); padding-top: .55rem; font-size: .86rem; }
+details.page-help > summary { cursor: pointer; color: var(--muted); list-style: none; padding: .2rem 0; }
+details.page-help > summary::-webkit-details-marker { display: none; }
+details.page-help > summary::after { content: ' ▾'; }
+details.page-help[open] > summary::after { content: ' ▴'; }
+details.page-help ul { margin: .45rem 0 0; padding-left: 1.1rem; line-height: 1.45; }
+details.page-help li { margin: .25rem 0; }
+@media print { details.page-help { display: none; } }
