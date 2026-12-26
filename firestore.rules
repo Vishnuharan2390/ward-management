@@ -5,8 +5,8 @@ rules_version = '2';
 //  - OWNERS (below, and config.js → ownerEmails) can open every unit and manage every team.
 //  - A unit's ADMIN (Settings → Team → "Make admin", set by an owner) manages only that unit's team.
 //  - people/{email} is the department directory: one entry per person, saying which unit they are
-//    on. A person can only be on one unit's team: adding someone who is already on another unit's
-//    team is refused until that unit removes them.
+//    on (`unit`). A person is on one unit's team, plus at most one second unit (`extra`) when that
+//    unit's admin gives them access; anything more is refused until a unit removes them.
 // To publish: Firebase console → Firestore Database → Rules → paste this whole file → Publish.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -46,12 +46,37 @@ service cloud.firestore {
       allow delete: if isOwner() || (isAdmin(unit) && email != me());
     }
 
-    // The department directory (one unit per person).
+    // The department directory: each person's home unit, and at most one SECOND unit (`extra`) that
+    // the second unit's admin gave them (they are on both teams and switch between them).
+    function hasExtra(d) {
+      return 'extra' in d;
+    }
+    function onlyKeys(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
     match /people/{email} {
-      allow read: if signedIn() && (email == me() || isOwner() || (resource != null && isAdmin(resource.data.unit)));
-      allow create: if isAdmin(request.resource.data.unit);
-      allow update: if isAdmin(resource.data.unit) && isAdmin(request.resource.data.unit);
-      allow delete: if isAdmin(resource.data.unit);
+      allow read: if signedIn() && (email == me() || isOwner() || (resource != null && (isAdmin(resource.data.unit) || (hasExtra(resource.data) && isAdmin(resource.data.extra)))));
+      allow create: if isAdmin(request.resource.data.unit) && !hasExtra(request.resource.data);
+      allow update: if
+        // home unit's admin edits the entry (or moves it, with the new unit's admin) — second unit untouched
+        (isAdmin(resource.data.unit) && isAdmin(request.resource.data.unit)
+          && request.resource.data.get('extra', '') == resource.data.get('extra', '')
+          && request.resource.data.get('extraBy', '') == resource.data.get('extraBy', ''))
+        // a second unit's admin gives access to their unit
+        || (!hasExtra(resource.data) && hasExtra(request.resource.data)
+          && request.resource.data.extra != resource.data.unit
+          && isAdmin(request.resource.data.extra)
+          && onlyKeys(['extra', 'extraBy', 'extraAt']))
+        // the second unit is taken away (by its admin or the home unit's)
+        || (hasExtra(resource.data) && !hasExtra(request.resource.data)
+          && (isAdmin(resource.data.extra) || isAdmin(resource.data.unit))
+          && onlyKeys(['extra', 'extraBy', 'extraAt']))
+        // removed from the home unit: the second unit becomes the home unit
+        || (hasExtra(resource.data) && !hasExtra(request.resource.data)
+          && request.resource.data.unit == resource.data.extra
+          && isAdmin(resource.data.unit)
+          && onlyKeys(['unit', 'extra', 'extraBy', 'extraAt', 'role', 'admin', 'name']));
+      allow delete: if isAdmin(resource.data.unit) && !hasExtra(resource.data);
     }
 
     // Everything else of a unit: cases, images, implants, levels, settings.

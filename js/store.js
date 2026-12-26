@@ -274,7 +274,8 @@ const Store = (() => {
   }
 
   // ---- units: each of the department's units has its own data (units/ortho-unit-N) ----
-  // Everyone belongs to exactly one unit (its Settings → Team list); the app finds it at sign-in.
+  // Everyone belongs to one unit (its Settings → Team list), plus at most one second unit given by that
+  // unit's admin; the app finds them at sign-in and the person switches between them.
   // Owners (config.js ownerEmails) look after all units and can switch.
   const UNIT_KEYS = UNITS.map((u, i) => `ortho-unit-${i + 1}`);
   const unitSaveKey = () => `wm.unit.${email()}`;
@@ -290,26 +291,38 @@ const Store = (() => {
       fb.unit = UNIT_KEYS.includes(saved) ? saved : (CFG.unitId || UNIT_KEYS[0]);
       return true;
     }
+    try { myUnits = JSON.parse(localStorage.getItem(unitSaveKey() + '.all') || '[]').filter((k) => UNIT_KEYS.includes(k)); } catch { myUnits = []; }
     if (UNIT_KEYS.includes(saved)) {
-      // open at once (works offline); if they have since moved to another unit, follow them
+      // open at once (works offline); then look up every team they are on (a second unit may have been
+      // given or taken away); if they are no longer on this one, follow them
       fb.unit = saved;
-      isIn(saved).then(async (ok) => {
-        if (ok || !navigator.onLine) return;
+      if (!myUnits.includes(saved)) myUnits = [saved, ...myUnits];
+      findUnits().then((all) => {
+        if (!all) return; // offline / failed: keep what we had
+        setMyUnits(all);
+        if (all.includes(fb.unit)) return emit();
         try { localStorage.removeItem(unitSaveKey()); } catch { /* ignore */ }
-        const next = await findUnit();
-        if (next && next !== fb.unit) switchUnit(next);
+        if (all[0]) switchUnit(all[0]);
       });
       return true;
     }
-    const found = await findUnit();
-    if (!found) return false;
-    fb.unit = found;
-    try { localStorage.setItem(unitSaveKey(), found); } catch { /* ignore */ }
+    const all = await findUnits();
+    if (!all?.length) return false;
+    setMyUnits(all);
+    fb.unit = all[0];
+    try { localStorage.setItem(unitSaveKey(), all[0]); } catch { /* ignore */ }
     return true;
   }
-  async function findUnit() {
+  // Every unit whose team list has this person (home unit + a second unit at most). null if it couldn't be checked.
+  let myUnits = [];
+  function setMyUnits(all) {
+    myUnits = all;
+    try { localStorage.setItem(unitSaveKey() + '.all', JSON.stringify(all)); } catch { /* ignore */ }
+  }
+  async function findUnits() {
+    if (!navigator.onLine) return null;
     const hits = await Promise.all(UNIT_KEYS.map(isIn));
-    return UNIT_KEYS[hits.findIndex(Boolean)] || null;
+    return UNIT_KEYS.filter((k, i) => hits[i]);
   }
   function switchUnit(unit) {
     if (!fb || !UNIT_KEYS.includes(unit) || unit === fb.unit) return;
@@ -670,8 +683,9 @@ const Store = (() => {
   }
 
   // ---- team (shared mode) ----
-  // The member's doc in this unit and their entry in the department directory are written together;
-  // the database rules refuse it if they are already on another unit's team.
+  // The member's doc in this unit and their entry in the department directory are written together.
+  // Someone already on another unit's team can be given THIS unit as their second unit (addSecond) —
+  // the database rules allow one second unit at most.
   async function addMember(mail, name, role, admin = false) {
     mail = mail.trim().toLowerCase();
     if (!fb || !mail) return false;
@@ -684,38 +698,63 @@ const Store = (() => {
       return true;
     } catch (e) {
       console.error(e);
-      toast(e.code === 'permission-denied'
-        ? `Couldn't add ${mail}: they are already on another unit's team (or you aren't this unit's admin). They must be removed there first.`
-        : 'Could not add: ' + (e.code || e.message), 7000);
+      if (e.code === 'permission-denied') return 'other-unit'; // already on another unit's team (or not this unit's admin)
+      toast('Could not add: ' + (e.code || e.message), 7000);
       return false;
     }
   }
+  async function addSecond(mail, name, role) {
+    mail = mail.trim().toLowerCase();
+    if (!fb || !mail) return false;
+    const at = Date.now();
+    const b = fb.fsM.writeBatch(fb.db);
+    b.set(ref('members', mail), { email: mail, name, role, admin: false, second: true, addedBy: who(), at });
+    b.update(peopleRef(mail), { extra: fb.unit, extraBy: who(), extraAt: at });
+    try {
+      await b.commit();
+      return true;
+    } catch (e) {
+      console.error(e);
+      toast(e.code === 'permission-denied' || e.code === 'not-found'
+        ? `Couldn't add ${mail}: they already have two units (their own + a second one), or you aren't this unit's admin.`
+        : 'Could not add: ' + (e.code || e.message), 8000);
+      return false;
+    }
+  }
+  // Their directory entry (this unit's admin can read it when this is their home or second unit).
+  const personOf = (mail) => fb.fsM.getDoc(peopleRef(mail)).then((d) => d.data() || null).catch(() => null);
   async function removeMember(mail) {
     if (!fb) return;
+    const p = await personOf(mail);
     const b = fb.fsM.writeBatch(fb.db);
     b.delete(ref('members', mail));
-    b.delete(peopleRef(mail));
+    const del = fb.fsM.deleteField();
+    if (p?.extra === fb.unit) b.update(peopleRef(mail), { extra: del, extraBy: del, extraAt: del }); // only this second unit goes
+    else if (p?.extra) b.update(peopleRef(mail), { unit: p.extra, extra: del, extraBy: del, extraAt: del, admin: false }); // the second unit becomes home
+    else b.delete(peopleRef(mail));
     return b.commit().catch(remoteFail);
   }
-  function setRole(mail, role) {
+  async function setRole(mail, role) {
     if (!fb) return;
+    const home = (await personOf(mail))?.unit;
     const b = fb.fsM.writeBatch(fb.db);
     b.update(ref('members', mail), { role });
-    b.set(peopleRef(mail), { email: mail, unit: fb.unit, role }, { merge: true });
+    if (!home || home === fb.unit) b.set(peopleRef(mail), { email: mail, unit: fb.unit, role }, { merge: true });
     return b.commit().catch(remoteFail);
   }
-  function setAdmin(mail, admin) {
+  async function setAdmin(mail, admin) {
     if (!fb) return;
+    const home = (await personOf(mail))?.unit;
     const b = fb.fsM.writeBatch(fb.db);
     b.update(ref('members', mail), { admin: !!admin });
-    b.set(peopleRef(mail), { email: mail, unit: fb.unit, admin: !!admin }, { merge: true });
+    if (!home || home === fb.unit) b.set(peopleRef(mail), { email: mail, unit: fb.unit, admin: !!admin }, { merge: true });
     return b.commit().catch(remoteFail);
   }
   // Team lists made before units: put them in the department directory once (owner's phone).
   function backfillPeople() {
     if (!isOwner() || !syncFresh.members || !syncFresh.meta || state.meta.main?.peopleV1) return;
     for (const m of Object.values(state.members)) {
-      if (m.email) fb.fsM.setDoc(peopleRef(m.email), { email: m.email, unit: fb.unit, name: m.name || '', role: m.role || '', admin: !!m.admin }, { merge: true }).catch(() => {});
+      if (m.email && !m.second) fb.fsM.setDoc(peopleRef(m.email), { email: m.email, unit: fb.unit, name: m.name || '', role: m.role || '', admin: !!m.admin }, { merge: true }).catch(() => {});
     }
     patch('meta', 'main', { peopleV1: true });
   }
@@ -799,7 +838,9 @@ const Store = (() => {
     saveOffline, pruneOffline,
     loadSaved,
     isSaved: (id) => !fb || !!savedIds?.has(id),
-    addMember, removeMember, setAdmin, setRole, specCases, unitsCases, addRecord, records, caseRecords, saveSchemeReport, schemeReports, mySchemeReports,
+    addMember, addSecond, removeMember, setAdmin, setRole,
+    // units this person can open: owners every unit; others their team(s) — two when a second unit was given
+    get myUnits() { return !fb ? [] : isOwner() ? UNIT_KEYS.slice() : myUnits.slice(); }, specCases, unitsCases, addRecord, records, caseRecords, saveSchemeReport, schemeReports, mySchemeReports,
     exportAll, importAll,
   };
 })();

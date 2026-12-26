@@ -4647,7 +4647,9 @@ const App = (() => {
               ? `<label>Unit<select name="unitId">${opts(UNITS.map((u) => [u.id, 'UNIT ' + u.id]), m.unitId)}</select></label>`
               : Store.isOwner()
                 ? `<label>Unit (you can open every unit)<select id="unit-switch">${opts(Store.unitKeys.map((k, i) => [k, 'UNIT ' + UNITS[i].id]), Store.unitKey)}</select></label>`
-                : `<label>Unit<input value="UNIT ${esc(m.unitId)}" disabled></label>`}
+                : Store.myUnits.length > 1
+                  ? `<label>Unit (you are on two teams)<select id="unit-switch">${opts(Store.myUnits.map((k) => [k, 'UNIT ' + UNITS[Store.unitKeys.indexOf(k)].id]), Store.unitKey)}</select></label>`
+                  : `<label>Unit<input value="UNIT ${esc(m.unitId)}" disabled></label>`}
             <label>Ortho OPD no.<input name="opd" value="${esc(m.opd)}"></label>
             <label class="span2" data-nocaps>Email the OT list to<input type="email" name="otEmail" value="${esc(m.otEmail)}" placeholder="name@example.com" autocomplete="off"></label>
             <label class="span2" data-nocaps>WhatsApp the OT list to (sent from the unit's WhatsApp bot)<textarea name="otWaNumbers" rows="2" placeholder="98765 43210, 98123 45678" autocomplete="off">${esc(m.otWaNumbers || '')}</textarea></label>
@@ -4683,13 +4685,13 @@ const App = (() => {
             : `<p>Signed in as <b>${esc(Store.user?.email)}</b> · sync: ${esc(Store.status)} <button class="btn small" id="signout">Sign out</button></p>
                ${Store.localCaseCount() ? `<p class="notice">This device has <b>${Store.localCaseCount()}</b> case(s) saved before sharing was switched on. <button class="btn small primary" id="upload-local">Copy them to the shared database</button></p>` : ''}
                <h4>Unit ${esc(m.unitId)} team</h4>
-               <ul class="members">${members.map((x) => `<li><b>${esc(x.name || x.email)}</b> ${Store.canManageTeam() ? ` <select class="role-pick" data-role-of="${esc(x.email)}" aria-label="Role of ${esc(x.name || x.email)}">${opts(ROLES.includes(x.role) || !x.role ? ROLES : [x.role, ...ROLES], x.role || 'PG-1')}</select> <span class="muted">${esc(x.email)}</span>` : `<span class="muted">${esc(x.role)} · ${esc(x.email)}</span>`}${x.admin ? ' <span class="tag">unit admin</span>' : ''}${Store.isOwner() ? ` <button class="btn small" data-admin="${esc(x.email)}" data-on="${x.admin ? '' : '1'}">${x.admin ? 'Remove admin' : 'Make admin'}</button>` : ''}${Store.canManageTeam() && (Store.isOwner() || x.email !== Store.user?.email?.toLowerCase()) ? ` <button class="icon" data-rm="${esc(x.email)}">✕</button>` : ''}</li>`).join('') || '<li class="muted">No one yet.</li>'}</ul>
+               <ul class="members">${members.map((x) => `<li><b>${esc(x.name || x.email)}</b> ${Store.canManageTeam() ? ` <select class="role-pick" data-role-of="${esc(x.email)}" aria-label="Role of ${esc(x.name || x.email)}">${opts(ROLES.includes(x.role) || !x.role ? ROLES : [x.role, ...ROLES], x.role || 'PG-1')}</select> <span class="muted">${esc(x.email)}</span>` : `<span class="muted">${esc(x.role)} · ${esc(x.email)}</span>`}${x.admin ? ' <span class="tag">unit admin</span>' : ''}${x.second ? ' <span class="tag">second unit</span>' : ''}${Store.isOwner() ? ` <button class="btn small" data-admin="${esc(x.email)}" data-on="${x.admin ? '' : '1'}">${x.admin ? 'Remove admin' : 'Make admin'}</button>` : ''}${Store.canManageTeam() && (Store.isOwner() || x.email !== Store.user?.email?.toLowerCase()) ? ` <button class="icon" data-rm="${esc(x.email)}">✕</button>` : ''}</li>`).join('') || '<li class="muted">No one yet.</li>'}</ul>
                ${Store.canManageTeam() ? `<form class="inline-add" id="add-member">
                  <label class="mini-lab">Gmail of HS / PG<input name="email" type="email" required></label>
                  <label class="mini-lab">Name<input name="name"></label>
                  <select name="role">${opts(ROLES, 'PG-1')}</select>
                  <button class="btn small primary">Add</button></form>
-                 <p class="muted small">Each person can be on one unit's team only. Someone on another unit's team has to be removed there first.</p>` : '<p class="muted small">Ask your unit\'s admin to add people.</p>'}`}
+                 <p class="muted small">Each person is on one unit's team. To let someone from another unit work here too, add their Gmail: you'll be asked to give them this unit as their <b>second unit</b> (two units at most) — ✕ takes it away again.</p>` : '<p class="muted small">Ask your unit\'s admin to add people.</p>'}`}
         </div>
 
         ${Store.mode === 'firebase' && Store.isOwner() ? photoStoreCard() : ''}
@@ -4842,7 +4844,16 @@ const App = (() => {
         am.onsubmit = (e) => {
           e.preventDefault();
           const f = e.target.elements;
-          Store.addMember(f.email.value, f.name.value.trim(), f.role.value).then((ok) => { if (ok) e.target.reset(); });
+          const mail = f.email.value.trim().toLowerCase();
+          Store.addMember(mail, f.name.value.trim(), f.role.value).then(async (ok) => {
+            if (ok === 'other-unit') {
+              // already on another unit's team: this unit's admin can give them this unit as their second unit
+              if (!confirm(`${mail} is already on another unit's team.\n\nGive them access to UNIT ${Store.meta.unitId} as their second unit? They will be on both teams and can switch between the two units.`)) return;
+              ok = await Store.addSecond(mail, f.name.value.trim(), f.role.value);
+              if (ok) toast(`${mail} can now open UNIT ${Store.meta.unitId} too`, 4000);
+            }
+            if (ok) e.target.reset();
+          });
         };
       }
       el.addEventListener('click', (e) => {
@@ -5810,7 +5821,7 @@ const App = (() => {
       return `
         <div class="home">
           <p class="home-hi">${h < 12 ? 'Good morning' : h < 16 ? 'Good afternoon' : 'Good evening'}${who ? `, ${esc(who.split(' ')[0])}` : ''}</p>
-          <p class="home-unit-now">Ortho Unit ${esc(Store.meta.unitId)}${UNIT_NAMES[Store.meta.unitId] ? ` · ${esc(UNIT_NAMES[Store.meta.unitId])}` : ''}${Store.mode === 'firebase' && Store.isOwner() ? ' · <button type="button" class="link" data-unit-change>change unit</button>' : ''}</p>
+          <p class="home-unit-now">Ortho Unit ${esc(Store.meta.unitId)}${UNIT_NAMES[Store.meta.unitId] ? ` · ${esc(UNIT_NAMES[Store.meta.unitId])}` : ''}${Store.mode === 'firebase' && Store.isOwner() ? ' · <button type="button" class="link" data-unit-change>change unit</button>' : ''}${Store.mode === 'firebase' && !Store.isOwner() && Store.myUnits.length > 1 ? Store.myUnits.filter((k) => k !== Store.unitKey).map((k) => ` · <button type="button" class="link" data-unit="${k}">switch to Unit ${esc(UNITS[Store.unitKeys.indexOf(k)].id)}</button>`).join('') : ''}</p>
           <h2>Which ward?</h2>
           <div class="home-wards">
             <a class="home-ward" href="#/ward"><span class="home-ico" aria-hidden="true">🛏</span><b>Pre-op ward</b><span class="muted">${pre} patient${pre === 1 ? '' : 's'}${posted ? ` · ${posted} posted` : ''}</span></a>

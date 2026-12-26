@@ -26,6 +26,11 @@
 ## Units (6 in the department)
 - Each unit's data lives at `units/ortho-unit-N` (N = position in `UNITS`, js/data.js; Unit I = ortho-unit-1,
   the original data). Everyone is on exactly one unit's team; the app finds it at sign-in (js/store.js chooseUnit).
+- Second unit (owner, 26 Dec 2026): a unit's admin can give someone already on another unit's team access to THEIR unit — Settings →
+  add the Gmail → "other-unit" → confirm → Store.addSecond (members doc second:true + people.extra/extraBy/extraAt). Two units at most
+  (rules refuse a third). ✕ in the second unit removes only people.extra; removing from the home unit makes the second unit home.
+  Store.myUnits (chooseUnit/findUnits, cached in localStorage wm.unit.<email>.all) → Settings "Unit" select + Home "switch to Unit X".
+  setRole / setAdmin only touch people/ in the home unit. Rules tested on the emulator (24 checks, scratchpad rt/t.mjs).
 - Owners (`ownerEmails` in config.js + `owners()` in firestore.rules) open every unit (Settings → Unit) and make
   unit admins. A unit admin manages only that unit's team. `people/{email}` = department directory, one unit each.
 - `Store.meta.unitId` is forced to the signed-in unit, so every print/PDF names the right unit.
