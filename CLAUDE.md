@@ -64,6 +64,10 @@
   kind (SAME) to the PICS slots, copies the data into IndexedDB ward-demo-pics (kept across "afresh"; cleared when unticked); Demo.seed uses
   them (caption = slot label) instead of the drawn films; slots marked null are filled only by a real picture. OT draft / xrSent / postopSel keys use the wm.guest. prefix in demo.
 
+## Page title / link preview
+- index.html <title>, og:title / og:description / og:image and manifest name say "Callus · Orthopaedics, GRH Madurai" — NOT a unit
+  (owner, 26 Dec 2026: the WhatsApp link preview said "Ortho Unit I" to everyone). The title bar's unit (.brand-sub) is the signed-in unit.
+
 ## Logo
 - The emblem is the Andry tree (assets/andry-tree.svg, the original thin drawing; title bar + hospital panel via CSS mask, .brand-ico 22×27,
   .hosp-logo 56×70). assets/icons/callus-tree.svg = that tree in white on navy (#13294b) with a red (#d32f2f) rim, tree at scale 3.6

@@ -1,7 +1,7 @@
 {
-  "name": "Callus · Ortho Unit I",
+  "name": "Callus · Orthopaedics, GRH Madurai",
   "short_name": "Callus",
-  "description": "Callus — ward management for Ortho Unit I, Govt. Rajaji Hospital & Madurai Medical College.",
+  "description": "Callus — ward management for the Department of Orthopaedics, Govt. Rajaji Hospital & Madurai Medical College.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
