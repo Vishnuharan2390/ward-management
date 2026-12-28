@@ -193,6 +193,15 @@
 - The note has NO diagnosis / procedure / implants header (those are the boxes above); "Write OT notes" also fills Implants used.
 - Surgeons and assistant surgeons: one box each + "+ Surgeon" / "+ Assistant surgeon" (staffHTML), saved comma-joined in surgeon / assistants.
 
+## My to-dos (#/tasks, js/mytasks.js, MyTasks; nav "My to-dos" for every view, Home button)
+- Personal checklist per person per phone (localStorage <wm.v1.|wm.guest.>tasks.<email>): text, pri high/med/low, daily (doneOn per day),
+  alarm (datetime-local, or HH:MM when daily), deadline (warns 30 min before + at the time), timer minutes (timerEnds), snooze 10 min.
+  Prioritiser (score): overdue → priority → how soon deadline/alarm/timer → "DO NEXT" card. Done one-offs dropped after 7 days.
+- Alarms: check() every second — in-app ring (.task-alarm modal, WebAudio beeps + vibrate, Done / Snooze / Dismiss) + Notify.show
+  (needs notification permission; "Allow alarms" button). 📅 = .ics with VALARM (RRULE daily) via wmOfferFile — rings when Callus is closed.
+- Voice: 🎤 one sentence → MyTasks.parse (urgent/important → high, "low priority", "every day", "tomorrow"/weekday, "at 5:30 pm" = alarm,
+  "by/before 4 pm"/"by noon" = deadline, "in 20 minutes"/"half an hour" = timer; fillers stripped; text in CAPITALS) → fills the form to check.
+
 ## "ℹ How to use this page" (js/page-help.js, PageHelp)
 - render() in js/app.js appends PageHelp.html(helpKey(v)) under every page: <details class="page-help" data-keep>, closed by default,
   bullets per page key (home, cases, ward, postward, transfer, case, consult, form, asia, ot, deck, postop, discharge, import, todo,

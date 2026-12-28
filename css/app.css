@@ -2169,3 +2169,39 @@ details.page-help[open] > summary::after { content: ' ▴'; }
 details.page-help ul { margin: .45rem 0 0; padding-left: 1.1rem; line-height: 1.45; }
 details.page-help li { margin: .25rem 0; }
 @media print { details.page-help { display: none; } }
+/* My to-dos (js/mytasks.js) */
+.tk-form .tk-voice { grid-column: 1 / -1; display: flex; flex-direction: column; gap: .35rem; }
+.tk-mic { font-size: 1.05rem; padding: .75rem 1rem; }
+.tk-mic.on { background: #c62828; border-color: #c62828; color: #fff; animation: tkpulse 1.2s infinite; }
+@keyframes tkpulse { 50% { opacity: .7; } }
+.tk-seg { display: flex; gap: .4rem; }
+.tk-segb { flex: 1; text-align: center; border: 1px solid var(--line); border-radius: 8px; padding: .45rem .3rem; cursor: pointer; }
+.tk-segb input { display: none; }
+.tk-segb:has(input:checked) { font-weight: 700; color: #fff; }
+.tk-segb.pri-high:has(input:checked) { background: #c62828; border-color: #c62828; }
+.tk-segb.pri-med:has(input:checked) { background: #ef8f00; border-color: #ef8f00; }
+.tk-segb.pri-low:has(input:checked) { background: #2e7d32; border-color: #2e7d32; }
+.tk-daily { grid-column: 1 / -1; display: flex; gap: .5rem; align-items: center; font-size: .9rem; }
+.tk-daily input { width: auto; }
+.tk-list { list-style: none; margin: 0; padding: 0; }
+.tk-row { display: flex; gap: .55rem; align-items: flex-start; padding: .55rem .2rem .55rem .5rem; border-bottom: 1px solid var(--line); border-left: 4px solid #ef8f00; }
+.tk-row.pri-high { border-left-color: #c62828; } .tk-row.pri-low { border-left-color: #2e7d32; }
+.tk-row.done .tk-text { text-decoration: line-through; opacity: .55; }
+.tk-row.over { background: rgba(198, 40, 40, .08); }
+.tk-check input { width: 1.35rem; height: 1.35rem; margin-top: .1rem; }
+.tk-body { flex: 1; min-width: 0; }
+.tk-text { font-weight: 600; overflow-wrap: anywhere; }
+.tk-chips { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .25rem; }
+.tk-chip, .tk-pri { font-size: .75rem; border: 1px solid var(--line); border-radius: 999px; padding: .05rem .5rem; }
+.tk-pri { font-weight: 700; }
+.tk-chip.warn { border-color: #ef8f00; color: #ef8f00; } .tk-chip.bad { border-color: #c62828; color: #c62828; font-weight: 700; }
+.tk-acts { display: flex; gap: .1rem; flex-wrap: wrap; justify-content: flex-end; max-width: 7.5rem; }
+.tk-next { border-left: 6px solid #ef8f00; } .tk-next.pri-high { border-left-color: #c62828; } .tk-next.pri-low { border-left-color: #2e7d32; }
+.tk-next-text { font-size: 1.15rem; font-weight: 700; margin: .2rem 0; }
+.tk-donebox > summary { cursor: pointer; font-weight: 600; }
+.task-alarm { position: fixed; inset: 0; z-index: 90; background: rgba(0, 0, 0, .6); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.task-alarm-card { max-width: 420px; width: 100%; text-align: center; }
+.task-alarm-ico { font-size: 3rem; animation: tkpulse .8s infinite; }
+.task-alarm-why { font-weight: 700; color: #c62828; margin: .3rem 0; }
+.task-alarm-text { font-size: 1.25rem; font-weight: 700; margin-bottom: .6rem; overflow-wrap: anywhere; }
+.task-alarm-card .actions { justify-content: center; }

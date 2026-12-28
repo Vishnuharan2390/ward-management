@@ -5828,6 +5828,7 @@ const App = (() => {
             <a class="home-ward" href="#/postward"><span class="home-ico" aria-hidden="true">🩹</span><b>Post-op ward</b><span class="muted">${post} patient${post === 1 ? '' : 's'}</span></a>
           </div>
           <div class="home-more">
+            <a class="btn" href="#/tasks">✅ My to-dos${MyTasks.openCount() ? ` (${MyTasks.openCount()})` : ''}</a>
             <a class="btn" href="#/">e-Case sheets</a>
             <a class="btn" href="#/ot">OT list</a>
             <a class="btn" href="#/deck">Admission day PPT</a>
@@ -5876,6 +5877,7 @@ const App = (() => {
     const view = viewRole();
     let m;
     // APs and chiefs: the folders and the case sheets in them (and Settings) — nothing else.
+    if (h === '#/tasks') return MyTasks.view; // everyone's own to-dos
     if (view === 'consultant') {
       if ((m = h.match(/^#\/c\/(\w+)$/))) return ConsultCase(m[1]);
       if (/^#\/settings$/.test(h)) return Settings;
@@ -5907,7 +5909,7 @@ const App = (() => {
     if (view === 'consultant') return /^#\/settings/.test(h) ? '#/settings' : '#/';
     if (view === 'hs' && /^#\/(case|cases|new|discharge)\b/.test(h)) return '#/cases';
     if (view === 'hs' && /^#?\/?$/.test(h)) return '#/todo';
-    const m = h.match(/^#\/(ward|postward|ot|deck|postop|settings|todo|updates|cases|spec|scheme|census|records|research|home)\b/);
+    const m = h.match(/^#\/(ward|postward|ot|deck|postop|settings|todo|updates|cases|spec|scheme|census|records|research|home|tasks)\b/);
     return m ? '#/' + m[1] : '#/';
   }
   // The tabs this view has, which one is open, and the PGs' count of new HS updates.
@@ -5923,6 +5925,8 @@ const App = (() => {
       const n = view === 'full' ? unseenUpdates() : 0;
       up.innerHTML = `HS updates${n ? ` <span class="pill new">${n}</span>` : ''}`;
     }
+    const tk = $('#nav a[href="#/tasks"]');
+    if (tk) { const o = MyTasks.overdueCount(); tk.innerHTML = `My to-dos${o ? ` <span class="pill new">${o}</span>` : ''}`; }
     const sp = $('#nav a[href="#/spec"]');
     if (sp) {
       const S = SPECIALTIES[specOfUnit(Store.meta.unitId)];
@@ -5946,7 +5950,7 @@ const App = (() => {
     const h = location.hash || '#/';
     const one = [[Dashboard, 'cases'], [Ward, 'ward'], [PostWard, 'postward'], [OT, 'ot'], [Deck, 'deck'], [PostOp, 'postop'], [Settings, 'settings'],
       [Home, 'home'], [Todo, 'todo'], [Updates, 'updates'], [Census, 'census'], [Records, 'records'], [Research, 'research'], [SpecTab, 'spec'],
-      [SchemeTab, 'scheme'], [Folders, 'folders']].find(([x]) => x === v);
+      [SchemeTab, 'scheme'], [Folders, 'folders'], [MyTasks.view, 'tasks']].find(([x]) => x === v);
     if (one) return one[1];
     if (Object.values(TransferTabs).includes(v)) return 'transfer';
     if (/^#\/case\/\w+$/.test(h)) return 'case';
@@ -6284,7 +6288,7 @@ const App = (() => {
     Store.loadSaved?.().then(paintOffline);
   }
 
-  return { start, el: null };
+  return { start, el: null, render: () => render() };
 })();
 
 App.start();
