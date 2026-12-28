@@ -23,6 +23,16 @@
   (`python3 -m http.server`) and route `config.js` to `firebase: null` (local mode).
 - Test phone behaviour with Playwright's `devices['iPhone 13']`.
 
+## Google sign-in on iPhones (v271)
+- authDomain ortho-ward-c2e69.firebaseapp.com is third-party to callus-madurai.pages.dev → Safari / Home Screen apps block the popup /
+  redirect. Fix = Firebase "option 3": functions/__/auth/[[path]].js (Cloudflare Pages Function) proxies /__/auth/* to firebaseapp.com;
+  config.js authProxyHosts lists hosts that use their own address as authDomain (Store initFirebase selfAuth). OFF ([]) until the owner
+  adds https://callus-madurai.pages.dev/__/auth/handler to the Google OAuth web client's Authorized redirect URIs (Google Cloud console →
+  APIs & Services → Credentials) — then set authProxyHosts: ['callus-madurai.pages.dev']. selfAuth + standalone → signInWithRedirect
+  (+ getRedirectResult errors toast); else popup. Both service workers skip /__/ paths. GitHub Pages can't proxy (stays firebaseapp.com).
+- Planner: any Google account works (own to-dos, private); not on a team → no ward items, no wall. "Use without signing in" =
+  this phone only (planner.nosign; planner.v1.me, taken over + merged with the cloud copy once at first sign-in: data.fromAnon).
+
 ## Units (6 in the department)
 - Each unit's data lives at `units/ortho-unit-N` (N = position in `UNITS`, js/data.js; Unit I = ortho-unit-1,
   the original data). Everyone is on exactly one unit's team; the app finds it at sign-in (js/store.js chooseUnit).

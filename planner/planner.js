@@ -23,6 +23,10 @@ const Planner = (() => {
   let data = EMPTY();
   function loadLocal() {
     try { data = { ...EMPTY(), ...JSON.parse(localStorage.getItem(lkey()) || '{}') }; } catch { /* keep */ }
+    try {
+      const anon = localStorage.getItem('planner.v1.me');
+      if (Store.myEmail && anon && !localStorage.getItem(lkey())) { data = { ...EMPTY(), ...JSON.parse(anon), fromAnon: true }; localStorage.removeItem('planner.v1.me'); persist(); }
+    } catch { /* */ }
     // to-dos made in Callus's old "My to-dos" page (v269) on this phone come across once
     try {
       const old = `wm.v1.tasks.${Store.myEmail || 'me'}`;
@@ -37,16 +41,28 @@ const Planner = (() => {
     try { localStorage.setItem(lkey(), JSON.stringify(data)); } catch { /* full */ }
     clearTimeout(saveT);
     saveT = setTimeout(() => {
-      if (Store.mode !== 'firebase' || cloudOk === false) return;
+      if (Store.mode !== 'firebase' || cloudOk === false || data.fromAnon) return; // fromAnon: wait for the merge
       Store.personalSave(JSON.parse(JSON.stringify(data))).then(() => { cloudOk = true; }).catch(() => { cloudOk = false; draw(); });
     }, 800);
   }
   let unwatch = null;
   function watchCloud() {
     unwatch?.();
+    let first = false;
     unwatch = Store.personalWatch((doc, pending) => {
       cloudOk = true;
-      if (pending || !doc) { if (!doc && data.tasks.length) persist(); return; }
+      if (pending || !doc) { if (!doc) { delete data.fromAnon; if (data.tasks.length || data.alarms.length) persist(); } return; }
+      if (!first && data.fromAnon) {
+        // first look at the cloud copy: merge it with this phone's (by id), so neither side's to-dos are lost
+        first = true;
+        const byId = (a = [], b = []) => { const m = new Map(a.map((x) => [x.id, x])); for (const x of b) if (!m.has(x.id)) m.set(x.id, x); return [...m.values()]; };
+        const newer = (doc.at || 0) > (data.at || 0) ? doc : data, older = newer === doc ? data : doc;
+        const merged = { ...EMPTY(), ...newer, tasks: byId(newer.tasks, older.tasks), alarms: byId(newer.alarms, older.alarms), timers: byId(newer.timers, older.timers), ward: { ...(older.ward || {}), ...(newer.ward || {}) } };
+        delete merged.fromAnon;
+        data = merged; try { localStorage.setItem(lkey(), JSON.stringify(data)); } catch { /* */ }
+        persist();
+        draw(); return;
+      }
       if ((doc.at || 0) > (data.at || 0)) { data = { ...EMPTY(), ...doc }; try { localStorage.setItem(lkey(), JSON.stringify(data)); } catch { /* */ } draw(); }
       else if ((doc.at || 0) < (data.at || 0)) persist();
     }, () => { cloudOk = false; draw(); });
@@ -349,21 +365,33 @@ const Planner = (() => {
       <div class="actions span2"><button class="btn primary">${t ? 'Save' : '+ Add'}</button><button type="button" class="btn" id="tk-cancel">Cancel</button></div>
     </form>`;
   }
+  // Anyone with a Google account can use the Planner for their own to-dos; the ward part needs a Callus team.
+  const noSign = () => { try { return localStorage.getItem('planner.nosign') === '1'; } catch { return false; } };
+  const wardOn = () => Store.mode === 'firebase' && Store.status === 'ok';
+  const gated = () => Store.mode === 'firebase' && !noSign() && !['ok', 'denied'].includes(Store.status) && !/^error/.test(Store.status);
   function gateHTML() {
     const s = Store.status;
     return `<div class="card pl-gate"><img src="icon-192.png" alt="" class="pl-logo"><h2>Callus Planner</h2>
-      <p>Your to-dos and your ward’s pending work in one list, in order of priority.</p>
-      ${s === 'signed-out' ? '<button class="btn primary" id="pl-signin">Sign in with Google</button><p class="muted small">Use the same Google account as Callus.</p>'
-        : s === 'denied' ? '<p class="bad">This Google account isn’t on any unit’s team yet — your own to-dos still work.</p><button class="btn primary" id="pl-local">Use without the ward</button>'
-        : `<p class="muted">${h(s)}…</p>`}</div>`;
+      <p>Your to-dos in one list, in order of priority — with calendar, clock, alarms and timers. On a Callus team? Your ward’s pending work comes in by itself.</p>
+      ${s === 'signed-out' ? `<button class="btn primary" id="pl-signin">Sign in with Google</button>
+          <p class="muted small">Any Google account. Your list stays private and is the same on all your phones.</p>
+          <button class="btn small" id="pl-nosign">Use without signing in</button><p class="muted small">(kept on this phone only)</p>`
+        : s === 'unverified' ? '<p class="bad">This account’s email isn’t confirmed yet.</p><button class="btn primary" id="pl-out">Use another account</button>'
+        : `<p class="muted">${s === 'connecting' ? 'Signing in' : h(s)}…</p>`}</div>`;
+  }
+  function acctHTML() {
+    const u = Store.user;
+    if (Store.mode !== 'firebase') return '';
+    if (!u) return noSign() ? '<button class="btn small" id="pl-signin2">Sign in to sync</button>' : '';
+    return `<button class="btn small" id="pl-acct" title="${h(u.email)}">${h((u.displayName || u.email || '').split(/[ @]/)[0])} ▾</button>`;
   }
   let root = null;
-  let offline = false; // used without the ward (not on a team)
   const TABS = [['plan', '✅', 'Plan'], ['cal', '📅', 'Calendar'], ['clock', '🕐', 'Clock'], ['alarm', '⏰', 'Alarms'], ['timer', '⏱', 'Timer']];
   st.tab = (() => { try { return localStorage.getItem('planner.tab') || 'plan'; } catch { return 'plan'; } })();
   function draw() {
     if (!root) return;
-    if (Store.mode === 'firebase' && Store.status !== 'ok' && !offline) { root.innerHTML = gateHTML(); mountGate(); return; }
+    const ac = document.getElementById('pl-acctbox'); if (ac) ac.innerHTML = acctHTML();
+    if (gated()) { root.innerHTML = gateHTML(); mountGate(); return; }
     tidy();
     const body = { plan: planHTML, cal: calHTML, clock: clockHTML, alarm: alarmHTML, timer: timerHTML }[st.tab] || planHTML;
     const over = ranked().filter(overdue).length;
@@ -381,9 +409,10 @@ const Planner = (() => {
     const done = all.filter((t) => isDone(t) && filters[st.filter](t));
     const nWard = all.filter((t) => t.ward && !isDone(t)).length, nMine = all.filter((t) => !t.ward && !isDone(t)).length;
     const notif = typeof Notification === 'undefined' ? 'none' : Notification.permission;
-    const unit = Store.mode === 'firebase' && !offline ? `Unit ${h(unitId())}` : '';
+    const unit = wardOn() ? `Unit ${h(unitId())}` : '';
+    const wardNote = Store.mode !== 'firebase' ? '' : !Store.user ? ' · not signed in — this phone only' : Store.status === 'denied' ? ' · ward: not on a Callus team' : /^error/.test(Store.status) ? ' · offline' : '';
     return `
-      <div class="pl-top"><div><h2>Today</h2><div class="muted small">${new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' })}${unit ? ` · ward: ${unit}` : ''}${cloudOk === false && Store.mode === 'firebase' ? ' · <span class="warn-text">saved on this phone only</span>' : ''}</div></div>
+      <div class="pl-top"><div><h2>Today</h2><div class="muted small">${new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' })}${unit ? ` · ward: ${unit}` : h(wardNote)}${cloudOk === false && Store.mode === 'firebase' ? ' · <span class="warn-text">saved on this phone only</span>' : ''}</div></div>
         ${Store.myUnits?.length > 1 ? `<select id="pl-unit" aria-label="Ward unit">${Store.myUnits.map((k) => `<option value="${k}" ${k === Store.unitKey ? 'selected' : ''}>Unit ${UNITS[Store.unitKeys.indexOf(k)].id}</option>`).join('')}</select>` : ''}</div>
       ${notif === 'default' ? '<div class="notice">🔔 <button class="btn small primary" id="pl-allow">Allow alarms</button> so reminders reach you when the Planner is in the background.</div>' : notif === 'denied' ? '<div class="notice">🔔 Notifications are off for the Planner — alarms ring only while it is open.</div>' : ''}
       <div class="pl-add">
@@ -528,12 +557,17 @@ const Planner = (() => {
     unlock(); persist(); draw();
   }
 
+  const doSignIn = () => Store.signIn().catch((e) => { if (!/popup-closed|cancelled/.test(e.code || '')) toast('Sign-in failed: ' + (e.code || e.message), 4000); });
   function mountGate() {
-    const si = root.querySelector('#pl-signin');
-    if (si) si.onclick = () => Store.signIn().catch((e) => toast('Sign-in failed: ' + (e.code || e.message), 4000));
-    const lo = root.querySelector('#pl-local');
-    if (lo) lo.onclick = () => { offline = true; draw(); };
+    root.querySelector('#pl-signin')?.addEventListener('click', doSignIn);
+    root.querySelector('#pl-nosign')?.addEventListener('click', () => { try { localStorage.setItem('planner.nosign', '1'); } catch { /* */ } draw(); });
+    root.querySelector('#pl-out')?.addEventListener('click', () => Store.signOut());
   }
+  // header: account (sign out) / "Sign in to sync"
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('#pl-signin2')) { try { localStorage.removeItem('planner.nosign'); } catch { /* */ } doSignIn(); }
+    if (e.target.closest('#pl-acct') && confirm(`Signed in as ${Store.user?.email}.\n\nSign out of the Planner?`)) { try { localStorage.removeItem('planner.nosign'); } catch { /* */ } Store.signOut(); }
+  });
   function mount() {
     const $q = (s) => root.querySelector(s);
     $q('#pl-allow')?.addEventListener('click', async () => { try { await Notification.requestPermission(); } catch { /* */ } draw(); });

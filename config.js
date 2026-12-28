@@ -13,6 +13,10 @@ window.WARD_CONFIG = {
     projectId: 'ortho-ward-c2e69',
   },
 
+  // Google sign-in through the app's own address (functions/__/auth on Cloudflare Pages) on these hosts, so
+  // iPhones don't block it. Needs https://<host>/__/auth/handler in the Google OAuth client's redirect URIs first.
+  authProxyHosts: [],
+
   // One id per unit/ward. Change it if another unit wants its own board.
   unitId: 'ortho-unit-1',
 

@@ -1,7 +1,7 @@
 // Offline cache for the app shell. Bump VERSION with each release so phones
 // pick up the new files; data never goes through here (it lives in the
 // browser's storage or Firestore).
-const VERSION = 'v270';
+const VERSION = 'v271';
 const CACHE = 'preop-ward-' + VERSION;
 const SHELL = [
   './',
@@ -80,7 +80,7 @@ self.addEventListener('notificationclick', (e) => {
 // Everything else (Firebase, Google sign-in) goes straight to the network.
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (e.request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.includes('/__/')) return; // Google sign-in pages: never cached
   e.respondWith(
     // Always ask the server first (no-cache = revalidate), so a new release
     // never runs with files the browser kept from the previous one.

@@ -236,7 +236,10 @@ const Store = (() => {
       import(base + 'firebase-auth.js'),
       import(base + 'firebase-firestore.js'),
     ]);
-    const app = appM.initializeApp(CFG.firebase);
+    // Google sign-in from the app's own address where the proxy is on (functions/__/auth) — iPhone Safari blocks the
+    // firebaseapp.com one as third-party, above all in Home Screen apps.
+    const selfAuth = (CFG.authProxyHosts || []).includes(location.hostname);
+    const app = appM.initializeApp(selfAuth ? { ...CFG.firebase, authDomain: location.host } : CFG.firebase);
     let db;
     try {
       db = fsM.initializeFirestore(app, {
@@ -246,7 +249,9 @@ const Store = (() => {
     } catch {
       db = fsM.getFirestore(app);
     }
-    fb = { app, authM, fsM, auth: authM.getAuth(app), db, unit: CFG.unitId || 'ortho-unit-1' };
+    fb = { app, authM, fsM, auth: authM.getAuth(app), db, unit: CFG.unitId || 'ortho-unit-1', selfAuth };
+    // a sign-in that came back by redirect: show its error, if any
+    if (selfAuth) authM.getRedirectResult(fb.auth).catch((e) => toast('Google sign-in failed: ' + (e.code || e.message), 5000));
     if (CFG.emulators) {
       // Local test setup only (firebase emulators:start).
       authM.connectAuthEmulator(fb.auth, 'http://127.0.0.1:9099', { disableWarnings: true });
@@ -390,6 +395,11 @@ const Store = (() => {
 
   async function signIn() {
     const p = new fb.authM.GoogleAuthProvider();
+    p.setCustomParameters({ prompt: 'select_account' });
+    // Home Screen app (iPhone): a popup opens outside the app and can't hand the sign-in back — go by redirect,
+    // which works once the sign-in pages are on the app's own address.
+    const standalone = window.navigator.standalone === true || window.matchMedia?.('(display-mode: standalone)').matches;
+    if (fb.selfAuth && standalone) return fb.authM.signInWithRedirect(fb.auth, p);
     try {
       await fb.authM.signInWithPopup(fb.auth, p);
     } catch (e) {
