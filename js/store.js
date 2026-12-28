@@ -794,6 +794,14 @@ const Store = (() => {
     }
   }
 
+  // ---- the planner app's own list (planner/): one private doc per person, people/… style rule personal/{email}
+  const personalRef = () => fb.fsM.doc(fb.db, 'personal', email());
+  function personalWatch(cb, onErr) {
+    if (!fb || !user) return () => {};
+    return fb.fsM.onSnapshot(personalRef(), (d) => cb(d.exists() ? d.data() : null, d.metadata.hasPendingWrites), (e) => onErr?.(e));
+  }
+  const personalSave = (data) => (fb && user ? fb.fsM.setDoc(personalRef(), data) : Promise.resolve());
+
   return {
     DELETE,
     init,
@@ -838,6 +846,7 @@ const Store = (() => {
     saveOffline, pruneOffline,
     loadSaved,
     isSaved: (id) => !fb || !!savedIds?.has(id),
+    personalWatch, personalSave,
     addMember, addSecond, removeMember, setAdmin, setRole,
     // units this person can open: owners every unit; others their team(s) — two when a second unit was given
     get myUnits() { return !fb ? [] : isOwner() ? UNIT_KEYS.slice() : myUnits.slice(); }, specCases, unitsCases, addRecord, records, caseRecords, saveSchemeReport, schemeReports, mySchemeReports,

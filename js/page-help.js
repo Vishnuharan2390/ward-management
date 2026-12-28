@@ -81,12 +81,6 @@ const PageHelp = (() => {
     ],
     spec: ['Your specialty’s cases from every unit — in the wards now, and the weekly (Mon–Sun) report PowerPoint.'],
     scheme: ['Every unit’s OT-list schemes for the week (Mon–Sun) with the reason when there is none. ‹ › to change the week, ⟳ Refresh, then download Word, PDF or PowerPoint.'],
-    tasks: [
-      'Your own checklist, on this phone. <b>🎤 Speak a to-do</b> and say it in one go — “urgent, call cardiology for Murugan by 4 pm”, “every day at 8 am check drains”, “in 20 minutes recheck BP”, “tomorrow at 9 consent for Lakshmi”. Check what it filled, then <b>+ Add to-do</b>.',
-      'Urgent / important = High; “low priority” = Low. “At …” sets an alarm, “by / before …” a deadline (warns 30 min before and at the time), “in … minutes” a timer.',
-      '<b>Do next</b> is the one that matters most now: overdue first, then priority and how soon it is due. Tick the box when done; “every day” items come back tomorrow.',
-      'Alarms ring with sound while Callus is open, and as a notification in the background (iPhone: open Callus from the Home Screen icon and tap <b>Allow alarms</b>). For one that must ring even when the app is closed, tap <b>📅</b> to put it in the phone calendar.',
-    ],
     settings: [
       'Your name and role, the unit’s team (admins), reminders on this phone and the Look (colours).',
       'Fold-away databases: implants, levels of surgery and the unit staff names used on documents.',

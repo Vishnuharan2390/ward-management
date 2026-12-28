@@ -22,4 +22,14 @@ index.write_text(s)
 
 sw = root / 'sw.js'
 sw.write_text(re.sub(r"const VERSION = 'v\d+';", f"const VERSION = 'v{v}';", sw.read_text()))
+
+# the Planner app (planner/)
+pi = root / 'planner' / 'index.html'
+if pi.exists():
+    t = pi.read_text()
+    t = re.sub(r'v\d+ · [^<]+</span>', f'v{v} · {label}</span>', t)
+    t = re.sub(r'\?v=\d+"', f'?v={v}"', t)
+    pi.write_text(t)
+    ps = root / 'planner' / 'sw.js'
+    ps.write_text(re.sub(r"const VERSION = 'v\d+';", f"const VERSION = 'v{v}';", ps.read_text()))
 print(f'v{v} · {label}')

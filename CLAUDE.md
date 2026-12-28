@@ -193,14 +193,21 @@
 - The note has NO diagnosis / procedure / implants header (those are the boxes above); "Write OT notes" also fills Implants used.
 - Surgeons and assistant surgeons: one box each + "+ Surgeon" / "+ Assistant surgeon" (staffHTML), saved comma-joined in surgeon / assistants.
 
-## My to-dos (#/tasks, js/mytasks.js, MyTasks; nav "My to-dos" for every view, Home button)
-- Personal checklist per person per phone (localStorage <wm.v1.|wm.guest.>tasks.<email>): text, pri high/med/low, daily (doneOn per day),
-  alarm (datetime-local, or HH:MM when daily), deadline (warns 30 min before + at the time), timer minutes (timerEnds), snooze 10 min.
-  Prioritiser (score): overdue → priority → how soon deadline/alarm/timer → "DO NEXT" card. Done one-offs dropped after 7 days.
-- Alarms: check() every second — in-app ring (.task-alarm modal, WebAudio beeps + vibrate, Done / Snooze / Dismiss) + Notify.show
-  (needs notification permission; "Allow alarms" button). 📅 = .ics with VALARM (RRULE daily) via wmOfferFile — rings when Callus is closed.
-- Voice: 🎤 one sentence → MyTasks.parse (urgent/important → high, "low priority", "every day", "tomorrow"/weekday, "at 5:30 pm" = alarm,
-  "by/before 4 pm"/"by noon" = deadline, "in 20 minutes"/"half an hour" = timer; fillers stripped; text in CAPITALS) → fills the form to check.
+## Callus Planner — a separate app (planner/; owner, 28 Dec 2026: "I don't want it within the app")
+- Own Home Screen app: planner/index.html, manifest (name "Callus Planner"), sw.js (scope planner/, cache planner-vN), icons in planner/
+  (navy + red rim, checklist + clock). Loads ../config.js, ../js/util.js, ../js/data.js, ../js/store.js + planner/planner.js (Planner).
+  release.py bumps planner/index.html ?v= and planner/sw.js too. Callus links to it (nav "Planner ↗", Home "✅ Planner ↗"); the old
+  in-app My to-dos (#/tasks, js/mytasks.js) is gone — its localStorage list (wm.v1.tasks.<email>) is imported once by Planner.loadLocal.
+- Same Google sign-in → Store reads the unit live; ward items (wardItems): allTodos (investigations, opinions, ward works, PAC),
+  monitorDue (deadline 2 PM), tomorrow's OT → blood reservation by 1:30 PM + pre-op radiographs by 6 PM, PAC by 5 PM. Waiting > 2 days = High.
+  They vanish once done in Callus; ticking one in the Planner only hides it for today (data.ward[id].doneOn). ↗ opens #/case/<id> in Callus.
+- Own to-dos: data.tasks (same fields as before: pri, daily, alarm, deadline, timer, snooze). Private + synced across phones in
+  personal/<email> (firestore.rules match /personal/{email}: only that verified user; emulator-tested 6/6) via Store.personalWatch /
+  personalSave; also localStorage planner.v1.<email>. Not on a team → "Use without the ward".
+- Tabs (bottom bar, planner.tab): Plan (voice 🎤 parse, Do next, overdue, filters All / Ward / Mine) · Calendar (month grid, dots: to-do,
+  OT day, overdue; day list; "+ To-do on this day") · Clock (analog + digital, next alarm, do next, 4 world clocks) · Alarms (time, label,
+  repeat days, on/off switch, snooze, 📅 .ics with RRULE) · Timer (presets, h:m:s, several at once, pause / +1 min, ring) + stopwatch with laps.
+- Rings (ring()) only while open / in the background with notifications; 📅 calendar export for alarms that must ring when closed.
 
 ## "ℹ How to use this page" (js/page-help.js, PageHelp)
 - render() in js/app.js appends PageHelp.html(helpKey(v)) under every page: <details class="page-help" data-keep>, closed by default,

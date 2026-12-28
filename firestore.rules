@@ -79,6 +79,11 @@ service cloud.firestore {
       allow delete: if isAdmin(resource.data.unit) && !hasExtra(resource.data);
     }
 
+    // Callus Planner (planner/): each person's own to-do list — only they can read or write it.
+    match /personal/{email} {
+      allow read, write: if signedIn() && email == me();
+    }
+
     // Everything else of a unit: cases, images, implants, levels, settings.
     match /units/{unit}/{coll}/{doc} {
       allow read, write: if coll != 'members' && isMember(unit);
