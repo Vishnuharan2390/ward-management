@@ -341,3 +341,20 @@
   — the ODI sheet with name/age/sex, IP, diagnosis, blank boxes or ticked answers + score (ODI sheet → "🖨 Printable form");
   FormsPdf.asia(c, exam|null) — ISNCSCI grid (grey = no key muscle), red for abnormal, totals, key, VAC/DAP, classification, AIS box
   (ASIA page → "🖨 Print / PDF" / "🖨 Blank chart"; case card 🖨 = latest exam). jsPDF helvetica has no ≥/≤ — write words.
+
+## Callus Study — a separate app, unrelated to Callus (owner, 29 Dec 2026)
+- study/ only shares the hosting (callus-madurai.pages.dev/study/); no Callus code, Store, Firebase or config. Own manifest, sw.js (scope
+  study/, cache callus-study-vN, own VERSION — bump study/sw.js VERSION + ?v= in study/index.html by hand; release.py does not touch it),
+  teal/amber icons. Callus's root sw.js skips /study/. ES modules in study/js: db (IndexedDB callus-study), import, engine, ai, voice, pyq, app.
+- Books: PDF of any size via pdf.js PDFDataRangeTransport on File.slice (1 MB chunks, page text saved every 15 pages, resumable, file Blob kept
+  for page pictures); EPUB / .docx via JSZip; text. Topics = PDF outline → big-font headings → every 10 pages. Scanned pages → OCR
+  (vendor/tesseract, eng) or Claude.
+- Free question maker (engine.js buildSet): definitions / "most common…" / "called" / lists → flashcards; key terms (tf-idf vs the book) →
+  cloze, MCQs, true/false, match; cue-word high-yield points; roundsQuestions = viva sequence (define, classify, causes, features, Ix, Rx,
+  complications). SM-2 review. Search = topic titles + BM25 over pages → "search topic" (kv vt:<id>).
+- Claude (ai.js): user's own key in IndexedDB, browser SDK (vendor/anthropic.mjs, @anthropic-ai/sdk 1.25 bundled), claude-opus-5-6,
+  betas server-side-fallback + fallbacks 'default', json_schema outputs, scopes book / beyond (Claude's knowledge) / web (web_search_20260318);
+  makeSet, answer (papers), grade, readImage (pages / papers), lecture, predict, tutor (streamed, cached topic text).
+- Papers (pyq.js): parseQuestions (numbers, a) b) subs of short-note parents, "(10 x 8)" marks, MCQ options), linkPapers → 🔥 asked N×.
+- Voice (voice.js): speechSynthesis in sentence chunks, en-IN recognition, spoken commands (repeat / next / slower / stop / questions).
+- Tests: scratchpad st.js (offline flow), st3.js (mocked api.anthropic.com), st4.js (photo OCR).
