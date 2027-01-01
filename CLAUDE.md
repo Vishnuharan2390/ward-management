@@ -247,7 +247,8 @@
   consentTpl "exit" forces exit wording; tumour (CONSENT_TUMOUR_RE, checked before arthroplasty, not spine) — no extras; normal exits still use their own limb form via CONSENT_EXIT_RE on the plan.
 - Also CONSENT_MORE (first 2 by CONSENT_MORE_ORDER): tumour recurrence/HPE, open # debridement/flap/amputation, child growth plate,
   hip DVT/PE/pneumonia/bedsore (+AVN for NOF fixation), nail fat embolism/malrotation, ex-fix pin tract, K-wire / CRPP / PPX pin tract,
-  wire loosening + removal at 3–6 weeks, clavicle brachial plexus/
+  wire loosening + removal at 3–6 weeks, tension band wiring / cerclage (tbw: buried wires prominent / loosen / break, removal
+  surgery later; replaces the K-wire pin-tract one unless percutaneous), clavicle brachial plexus/
   pneumothorax, upper limb nerves (wrist drop), peroneal nerve (foot drop), compartment syndrome, peri-articular stiffness/arthritis,
   arthroscopy graft failure. Breathlessness is மூச்சுத்திணறல் (never நெஞ்சுத்திணறல்).
 - Scheme report PowerPoint (SchemeTab.pptx, pptxgen LAYOUT_WIDE): title → one slide per unit (7 figure tiles + case table, 9 cases, then

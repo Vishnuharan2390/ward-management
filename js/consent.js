@@ -229,6 +229,7 @@ const CONSENT_MORE = [
   ['nail', /\bIMIL\b|\bILN\b|\bNAIL|\bPFN|INTERLOCK/, () => 'மேலும், உள்புறக் கம்பி பொருத்தும் போது எலும்பு மஜ்ஜையில் உள்ள கொழுப்புத் துகள்கள் இரத்தத்தில் கலந்து நுரையீரலை அடைத்து (Fat embolism) மூச்சுத்திணறல் ஏற்பட்டு உயிருக்கு ஆபத்து வரலாம் என அறிவேன். மேலும் எலும்பு சுழன்று கூடுதல் (Malrotation), கம்பி செலுத்திய இடத்தில் வலி, பூட்டு திருகாணிகள் உடைதல் போன்றவை ஏற்படலாம் என அறிவேன்.'],
   ['exfix', /EX\s*-?\s*FIX|EXTERNAL\s+FIXAT|\bLRS\b|ILIZAROV|\bJESS\b/, () => 'மேலும், வெளிப்புறக் கம்பி பொருத்திய இடங்களில் கிருமி தொற்று (Pin tract infection), கம்பி தளர்தல் ஏற்படலாம் என்றும், அதற்குக் கம்பிகளைத் தினமும் சுத்தம் செய்து பராமரிக்க வேண்டும் என்றும், பின்னர் வேறு அறுவை சிகிச்சை தேவைப்படலாம் என்றும் அறிவேன்.'],
   ['kwire', /K[\s-]?WIRES?|PERCUTANEOUS\s+PINN?ING|\bCRPP\b|\bPPX\b|\bJOSHI\b/, () => 'மேலும், தோலுக்கு வெளியே விடப்பட்ட கம்பிகளைச் சுற்றி கிருமி தொற்று (Pin tract infection), கம்பி தளர்தல் அல்லது நகர்தல் ஏற்படலாம் என்றும், அதனால் எலும்பு சரியாகக் கூடாமல் போகலாம் என்றும் அறிவேன். எலும்பு கூடிய பின்னர் (சுமார் 3 – 6 வாரங்களில்) கம்பிகளை அகற்ற வேண்டும் என்றும், அதுவரை கம்பி உள்ள பகுதியை ஈரமில்லாமல் சுத்தமாக வைக்க வேண்டும் என்றும் அறிவேன்.'],
+  ['tbw', /TENSION\s*-?\s*BAND|\bTBW\b|CERCLAGE/, () => 'மேலும், எலும்பை இணைக்கப் பொருத்திய கம்பிகள் (Tension band wiring) தோலுக்கு அடியில் உறுத்தி வலி ஏற்படுத்தலாம், தளரலாம், நகரலாம் அல்லது உடையலாம் என்றும், அதனால் எலும்பு சரியாகக் கூடாமல் போகலாம் என்றும் அறிவேன். எலும்பு கூடிய பின்னர் கம்பிகளை அகற்ற மறு அறுவை சிகிச்சை தேவைப்படலாம் என்றும் அறிவேன்.'],
   ['clavicle', /CLAVIC/, () => 'மேலும், கழுத்துப் பட்டை எலும்பின் கீழ் உள்ள பெரிய இரத்த நாளங்கள், கை நரம்புகள் (Brachial plexus) மற்றும் நுரையீரல் சேதம் அடைந்து அதிக இரத்தப் போக்கு, கை செயல் இழப்பு, நுரையீரலில் காற்றுக் கசிவு (Pneumothorax) ஏற்படலாம் என அறிவேன்.'],
   ['armNerve', /HUMER|SUPRACONDYLAR|ELBOW|FOREARM|\bRADIUS\b|\bULNA\b|MONTEGGIA|GALEAZZI/, () => 'மேலும், அறுவை சிகிச்சையின் போது கையின் நரம்புகள் (ரேடியல், அல்நார், மீடியன் நரம்பு) சேதம் அடைந்து மணிக்கட்டு, விரல்கள் செயல் இழக்கவோ (Wrist drop) உணர்ச்சியற்றுப் போகவோ வாய்ப்புள்ளது என்றும், அது சரியாகப் பல மாதங்கள் ஆகலாம் என்றும் அறிவேன்.'],
   ['peroneal', /PLATEAU|PROXIMAL\s+(TIBIA|FIBULA)|KNEE\s+DISLOCATION/, () => 'மேலும், முழங்காலுக்குக் கீழ் உள்ள நரம்பு (Common peroneal nerve) சேதம் அடைந்து பாதத்தைத் தூக்க இயலாமை (Foot drop) ஏற்படலாம் என அறிவேன்.'],
@@ -238,7 +239,7 @@ const CONSENT_MORE = [
   ['tumour', /TUMOU?R|\bGCT\b|GIANT\s+CELL|SARCOMA|CHONDROMA|EXOSTOSIS|BONE\s+CYST|\bABC\b|METASTA|MYELOMA|OSTEOID|EWING|LIPOMA|NEOPLASM|LYTIC|CURETTAGE|EXCISION\s+BIOPSY|WIDE\s+EXCISION|MEGAPROSTHESIS/, () => 'மேலும், கட்டியை முழுமையாக அகற்ற இயலாத நிலை வரலாம் என்றும், அகற்றிய பின்னரும் கட்டி மீண்டும் வர (Recurrence) வாய்ப்புள்ளது என்றும், அகற்றிய திசு பரிசோதனைக்கு (HPE) அனுப்பப்படும் என்றும், அதன் முடிவைப் பொறுத்து மேலும் சிகிச்சை (கீமோதெரபி / கதிர்வீச்சு / மறு அறுவை சிகிச்சை) தேவைப்படலாம் என்றும் அறிவேன்.'],
 ];
 // the order they are picked in (most important first)
-const CONSENT_MORE_ORDER = ['tumour', 'open', 'child', 'hip', 'clavicle', 'nail', 'exfix', 'kwire', 'armNerve', 'peroneal', 'compartment', 'joint', 'scope'];
+const CONSENT_MORE_ORDER = ['tumour', 'open', 'child', 'hip', 'clavicle', 'nail', 'exfix', 'tbw', 'kwire', 'armNerve', 'peroneal', 'compartment', 'joint', 'scope'];
 const CONSENT_ARTHROPLASTY_RE = /ARTHROPLASTY|BIPOLAR|AUSTIN\s*MOORE|\bAMP\b|THOMPSON|\bTHR\b|\bTHA\b|\bTKR\b|\bTKA\b|\bUKR\b|TOTAL\s+(HIP|KNEE)|PROSTHE(SIS|TIC)|REPLACEMENT/;
 function consentExtras(c, kind) {
   if (consentIsExit(c)) return [];
@@ -263,6 +264,7 @@ function consentExtras(c, kind) {
     if (!re.test(all)) continue;
     if (k === 'hip' && (kind !== 'lower' || consentPelvic(c))) continue;
     if (k === 'nail' && arthro) continue;
+    if (k === 'kwire' && /TENSION\s*-?\s*BAND|\bTBW\b/.test(all) && !/PERCUTANEOUS|\bCRPP\b|\bPPX\b|JOSHI/.test(all)) continue; // TBW wires are buried, not outside the skin
     if (k === 'armNerve' && !upper) continue;
     if (k === 'compartment' && /HUMER|ELBOW/.test(all) && !/FOREARM|BOTH\s+BONES?/.test(all)) continue;
     if (k === 'open' && /OPEN\s+(BOOK|REDUCTION)/.test(all) && !/COMPOUND|GRADE|GUSTILO|OPEN\s+(FRACTURE|INJURY)/.test(all)) continue;
