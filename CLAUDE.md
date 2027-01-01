@@ -140,6 +140,8 @@
 - Deck page "📎 Add exported WhatsApp chat" (#deck-wa) → Import.readChat (js/app.js) → WaImport.readExport (js/wa-import.js).
   Posts give name/age/sex, IP, ward, mode, diagnosis, phone, address (saved to the case, NOT shown on the PPT page or slides), plan, treatment (Rx: / RX_LINE), written by = sender;
   "Professor:"/"DAOS:" lines that day fill the title slide; consolidation is counted if still empty.
+- parseCaseText also reads: name and "70/F" on separate lines (merged), "RAJA 45 YRS" (no sex), a bare name after "CASE 2" or as the
+  first line above a diagnosis line (DX_WORDS). PLAIN_NAME keeps fracture / side / xray / sir words out of names.
 
 ## Reminders (js/notify.js, Notify; Settings → Reminders, per phone in localStorage wm.notify)
 - For house surgeons and PG-1/2/3 (Notify.forMe: Store.myRole /HOUSE|PG/; local mode too). Browser notifications while the app is open or

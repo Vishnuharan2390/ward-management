@@ -13,6 +13,8 @@ const WaImport = (() => {
 
   // "Udayakumar 26/M", "MURUGAN, 45 / F", "Selvi 62yrs/F", "Raja 30 M", "Baby Kavya 3y/F"
   const NAME_RE = /^(.*?[A-Za-z].*?)[\s,.\-:]+(\d{1,3})\s*(?:y(?:rs?|ears?)?|yo)?\.?\s*(?:\/|\s|,|-)\s*(m|f|male|female)\b\.?(.*)$/i;
+  const PLAIN_NAME = /^(?!.*\b(fracture|fx|#|dislocation|injury|compound|closed|open|grade|left|right|bilateral|infection|tumou?r|xray|x-ray|ct|mri|sir)\b)[A-Za-z][A-Za-z.' ]{1,40}$/i;
+  const DX_WORDS = /fracture|\bfx\b|injur|infection|dislocat|tumou?r|pivd|spine|spinal|osteo|arthritis|non-?union|malunion|diagnosis/i;
   const CASE_RE = /^\s*case\s*(?:no\.?|number|#)?\s*[:.\-]?\s*(\d+)\b\s*[:.\-]?\s*(.*)$/i;
   // Treatment lines ("Inj TT", "AK slab", "IV fluids", "Skin traction" …)
   const RX_LINE = /^[\-•*·\d.)\s]*(inj\.?|tab\.?|t\.|cap\.?|syp\.?|iv\s?fluids?|ivf\b|ns\b|rl\b|pop\b|.*\bslab\b|above knee|below knee|\bak\b|\bbk\b|skin traction|skeletal traction|traction\b|tt\b|analgesics?|antibiotics?|limb elevation|elevation\b|wound (wash|toilet|debridement)|dressing|thomas splint|cuff (and|&) collar|arm sling|sling\b|immobili[sz]|cervical collar|philadelphia|log ?roll|catheteri[sz]|foley|nbm\b|npo\b|o2\b|oxygen)/i;
@@ -25,7 +27,15 @@ const WaImport = (() => {
 
   // One message's text → case fields. Returns null when it doesn't look like a case post.
   function parseCaseText(text) {
-    const lines = clean(text).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    const lines0 = clean(text).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    // "PREMA" on one line and "70/F" on the next → one "PREMA 70/F" line
+    const AGESEX = /^(\d{1,3})\s*(?:y(?:rs?|ears?)?|yo)?\.?\s*(?:\/|\s|,|-)\s*(m|f|male|female)\b\.?(.*)$/i;
+    const lines = [];
+    for (const l of lines0) {
+      const prev = lines[lines.length - 1];
+      if (AGESEX.test(l) && prev && PLAIN_NAME.test(prev) && !CASE_RE.test(prev)) lines[lines.length - 1] = prev + ' ' + l;
+      else lines.push(l);
+    }
     const out = { caseNo: '', name: '', age: '', sex: '', mode: '', ipNo: '', ward: '', diagnosis: '' };
     const rest = [];
     const rx = [];
@@ -62,7 +72,12 @@ const WaImport = (() => {
         if (tail) (MODE_RE.test(tail) && !out.mode ? (out.mode = modeOf(tail)) : rest.push(tail));
         continue;
       }
+      // "RAJA 45 YRS" (age, no sex)
+      const na = !out.name && line.match(/^(.*?[A-Za-z].*?)[\s,.\-:]+(\d{1,3})\s*(?:y|yrs?|years?|yo)\.?$/i);
+      if (na && PLAIN_NAME.test(na[1]) && !MODE_RE.test(na[1])) { out.name = na[1].trim().toUpperCase(); out.age = na[2]; continue; }
       if (!out.mode && MODE_RE.test(line) && line.length <= 40) { out.mode = modeOf(line); continue; }
+      // a bare name straight after "CASE 2", or as the first line above a diagnosis (no age / sex given)
+      if (!out.name && !rest.length && PLAIN_NAME.test(line) && (out.caseNo || (line === lines[0] && lines.slice(1).some((l) => DX_WORDS.test(l))))) { out.name = line.toUpperCase(); continue; }
       rest.push(line);
     }
     if (rx.length) out.treatment = rx.filter(Boolean).map((x) => x.toUpperCase()).join('\n');
