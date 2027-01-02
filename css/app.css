@@ -2210,3 +2210,9 @@ details.page-help li { margin: .25rem 0; }
 .rd-due-tom .rd-due-h { margin-bottom: 0; }
 .esr-tom-list { margin: .4rem 0 .6rem 1.2rem; padding: 0; display: grid; gap: .45rem; }
 .esr-tom-list a { color: inherit; }
+
+/* 📋 Paste pictures (js/paste.js) */
+.paste-menu { position: fixed; left: 8px; right: 8px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 60; display: flex; flex-wrap: wrap;
+  gap: .4rem; align-items: center; padding: .7rem .8rem; border-radius: .9rem; background: var(--card, #fff); color: var(--ink, inherit);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .35); border: 1px solid var(--line, #9fb6e0); max-width: 640px; margin: 0 auto; }
+.paste-menu-h { width: 100%; font-weight: 700; }

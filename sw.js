@@ -1,7 +1,7 @@
 // Offline cache for the app shell. Bump VERSION with each release so phones
 // pick up the new files; data never goes through here (it lives in the
 // browser's storage or Firestore).
-const VERSION = 'v277';
+const VERSION = 'v278';
 const CACHE = 'preop-ward-' + VERSION;
 const SHELL = [
   './',
@@ -27,6 +27,7 @@ const SHELL = [
   'js/ot-import.js',
   'js/demo.js',
   'js/clear.js',
+  'js/paste.js',
   'js/nav-gestures.js',
   'js/ta-keys.js',
   'js/report-deck.js',

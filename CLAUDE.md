@@ -165,6 +165,13 @@
 - Buttons: ⟲ · Full · Don't add · "Use as is" (the picture untouched) · "Use all N as is" (this and the rest, when several are picked) ·
   "✓ Use cropped".
 
+## 📋 Paste pictures (js/paste.js, PasteImg)
+- Every group of picture inputs (input[type=file][accept*=image], grouped by .img-adders / .ot-only-acts / the label's parent; not #lh-file,
+  [data-ocr], [data-no-paste]) gets a "📋 Paste" button (MutationObserver). Tap → navigator.clipboard.read() → several kinds → a fixed
+  .paste-menu on document.body ("add as: X-ray / CT / …") → the files go into that kind's own input (DataTransfer + bubbling change), so
+  each page's handler (crop screen, saving) runs as usual. The page may redraw meanwhile: rows / inputs are found again by their data-* keys.
+  Computer: Ctrl/⌘+V with an image on a page with picture buttons (last tapped row, the focused one, or the only one).
+
 ## Clear (×) in text boxes
 - js/clear.js marks every text input / textarea (>= 90px wide, not readonly; opt out with data-no-clear) with .has-clr;
   the × is a CSS background in the right padding, shown when .filled; a tap there empties the box and fires input + change.
