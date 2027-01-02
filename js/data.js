@@ -701,6 +701,12 @@ function monitorDue(c, unitId, today = todayISO()) {
   return out;
 }
 
+// ESR / qCRP that falls due TOMORROW (not already due today) — so the sample can be taken first thing next morning
+function dueTomorrow(c, unitId) {
+  if (monitorDue(c, unitId).some((d) => d.k === 'inflam')) return null;
+  return monitorDue(c, unitId, todayISO(1)).find((d) => d.k === 'inflam') || null;
+}
+
 function suggestedCharts(c) {
   const have = new Set(Object.values(c.charts || {}).map((ch) => ch.type));
   return Object.entries(CHART_TEMPLATES).filter(([t, tpl]) => !have.has(t) && tpl.match.test(`${c.comorbid || ''} ${c.diagnosis || ''} ${c.plan || ''}`)).map(([t]) => t);

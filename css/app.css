@@ -2205,3 +2205,8 @@ details.page-help li { margin: .25rem 0; }
 .task-alarm-why { font-weight: 700; color: #c62828; margin: .3rem 0; }
 .task-alarm-text { font-size: 1.25rem; font-weight: 700; margin-bottom: .6rem; overflow-wrap: anywhere; }
 .task-alarm-card .actions { justify-content: center; }
+
+/* ESR / qCRP due tomorrow: rounds card line + pop-up on opening the app */
+.rd-due-tom .rd-due-h { margin-bottom: 0; }
+.esr-tom-list { margin: .4rem 0 .6rem 1.2rem; padding: 0; display: grid; gap: .45rem; }
+.esr-tom-list a { color: inherit; }

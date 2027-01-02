@@ -139,6 +139,7 @@ const Notify = (() => {
   let seen = null; // { ids: Set, orders: {id: text} } — the first sync is the baseline (no alerts)
   function onChange() {
     if (typeof Store === 'undefined' || !Store.synced) return;
+    try { esrTomorrowPopup(); } catch { /* optional */ }
     const cases = Store.cases || {};
     if (!seen) {
       seen = { ids: new Set(Object.keys(cases)), orders: Object.fromEntries(Object.entries(cases).map(([id, c]) => [id, c.orders || ''])) };
@@ -168,7 +169,40 @@ const Notify = (() => {
     }
   }
 
+  // ---- on opening the app (house surgeons / PGs): a pop-up with the ESR / qCRP samples due TOMORROW, once a day per phone
+  function esrTomorrowList() {
+    return Object.entries(Store.cases || {}).map(([id, c]) => ({ id, ...c }))
+      .filter((c) => ['preop', 'posted', 'postop'].includes(c.status || 'preop') && c.name)
+      .map((c) => { try { return { c, d: dueTomorrow(c, Store.meta.unitId) }; } catch { return { c, d: null }; } })
+      .filter((x) => x.d);
+  }
+  function esrTomorrowPopup(force) {
+    const KEYP = 'wm.notify.esrTom';
+    if (typeof Store === 'undefined' || !Store.synced || !forMe()) return;
+    try { if (!force && localStorage.getItem(KEYP) === today()) return; } catch { /* ignore */ }
+    const m = document.getElementById('modal');
+    if (!m || !m.hidden) return; // something else is open: try again on the next change
+    const list = esrTomorrowList();
+    if (!list.length) return; // nothing yet (or the ward is still loading): look again on the next change
+    try { localStorage.setItem(KEYP, today()); } catch { /* ignore */ }
+    const e = typeof esc === 'function' ? esc : (x) => String(x ?? '');
+    const tom = typeof fmtDate === 'function' ? fmtDate(todayISO(1)) : todayISO(1);
+    m.innerHTML = `<div class="sheet card esr-tom" role="alertdialog" aria-labelledby="esr-tom-h">
+      <div class="row-between"><h3 id="esr-tom-h">🩸 ESR / qCRP due tomorrow</h3><button type="button" class="icon" data-close>✕</button></div>
+      <p><b>${e(tom)}</b> — take the samples tomorrow morning for ${list.length} patient${list.length === 1 ? '' : 's'}:</p>
+      <ol class="esr-tom-list">${list.map(({ c, d }) => `<li><a href="#/case/${e(c.id)}" data-close><b>${e(String(c.name).toUpperCase())}</b></a>
+        ${e([typeof ageSex === 'function' ? ageSex(c) : '', c.ward].filter(Boolean).join(' · '))}
+        <div class="muted small">${e(String(c.diagnosis || '').toUpperCase().slice(0, 80))}<br>${e(d.last ? `last ESR / qCRP ${typeof fmtDate === 'function' ? fmtDate(d.last) : d.last} — every 3 days` : d.why)}</div></li>`).join('')}</ol>
+      <div class="form-actions"><button type="button" class="btn primary" data-close>OK, noted</button></div>
+    </div>`;
+    m.hidden = false;
+    m.classList.add('sheet-wrap');
+    m.onclick = (ev) => {
+      if (ev.target === m || ev.target.closest('[data-close]')) { m.hidden = true; m.classList.remove('sheet-wrap'); m.innerHTML = ''; m.onclick = null; }
+    };
+  }
+
   setInterval(tick, 60 * 1000);
   setTimeout(tick, 5000);
-  return { supported, prefs, set, enable, disable, granted, active, forMe, onChange, tick, morning, evening, blood, xray, otCasesTomorrow, show };
+  return { esrTomorrowPopup, esrTomorrowList, supported, prefs, set, enable, disable, granted, active, forMe, onChange, tick, morning, evening, blood, xray, otCasesTomorrow, show };
 })();

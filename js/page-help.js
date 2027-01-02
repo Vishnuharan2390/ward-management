@@ -12,7 +12,7 @@ const PageHelp = (() => {
     ward: [
       '<b>Notebook</b>: type straight into the boxes — Investigation (what to send / repeat) and Opinion / To-do, one per line. A line naming a department becomes an opinion; any other line a pending work. Delete a line when it is done.',
       '<b>Detailed</b> shows the latest value of every investigation; red bold = outside the normal range.',
-      '<b>▶ Rounds mode</b>: one patient per card, swipe or use the jump list. Each card has the due-today panel (ESR / qCRP, sugars, RFT, repeat CBC), Deranged values with “Repeat X” chips, chief’s orders, things from earlier rounds with a Work done box, the bed sore check (spine / pelvis) and 📚 classification nudges.',
+      '<b>▶ Rounds mode</b>: one patient per card, swipe or use the jump list. Each card has the due-today panel (ESR / qCRP every 3 days — also “due tomorrow” the day before — sugars, RFT, repeat CBC), Deranged values with “Repeat X” chips, chief’s orders, things from earlier rounds with a Work done box, the bed sore check (spine / pelvis) and 📚 classification nudges.',
       '<b>Rearrange</b> / <b>Arrange by bed list</b> set the bed order. <b>Print / PDF</b>, <b>WhatsApp: ward status</b> and <b>pending works</b> make the PDFs for the group.',
       'Tap a name or diagnosis to open the case. (POSTED) and a shaded row = posted for OT.',
     ],

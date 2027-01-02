@@ -901,8 +901,10 @@ const App = (() => {
   // 2 days) — asked for here, saved straight into the case's chart (made if it isn't there).
   function dueHTML(c) {
     const due = monitorDue(c, Store.meta.unitId);
-    if (!due.length) return '';
-    return `<div class="rd-due" role="note">${due.map((d) => `<div class="rd-due-row" data-due="${d.k}">
+    const tom = c.status === 'discharged' ? null : dueTomorrow(c, Store.meta.unitId);
+    const tomRow = tom ? `<div class="rd-due-row rd-due-tom"><div class="rd-due-h">🗓 ESR / qCRP due tomorrow (${esc(fmtDate(todayISO(1)))}) <span class="muted small">${esc(tom.last ? `every 3 days — last ${fmtDate(tom.last)}` : tom.why)} · take the sample tomorrow morning</span></div></div>` : '';
+    if (!due.length) return tomRow ? `<div class="rd-due" role="note">${tomRow}</div>` : '';
+    return `<div class="rd-due" role="note">${tomRow}${due.map((d) => `<div class="rd-due-row" data-due="${d.k}">
         <div class="rd-due-h">🩸 ${esc(d.title)} due${d.k === 'cbc' ? '' : ' today'} <span class="muted small">${esc(d.why)}</span></div>
         <div class="rd-due-in">${d.keys.map(([k, l]) => `<label>${esc(l)}<input data-due-in="${k}" inputmode="decimal" data-no-clear></label>`).join('')}
           <button type="button" class="btn small primary" data-due-save="${d.k}">${d.k === 'cbc' ? 'Save' : 'Save to chart'}</button></div></div>`).join('')}</div>`;

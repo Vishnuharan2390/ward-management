@@ -129,7 +129,10 @@
 - monitorDue(c, unitId) in js/data.js; dueHTML / dueSave in js/app.js (blue panel above "Deranged" on the rounds card).
 - ESR / qCRP every 3 days (owner, 2 Jan 2027; replaced the weekly unit day): compound / wound cases (isWoundCase = CHART_TEMPLATES.inflam.match
   on comorbid/diagnosis/plan/procedure, or an ESR chart) AND any case that already has an ESR or qCRP value — due when the last one is ≥ 3 days
-  old; none yet (wound cases only) → day 2 from DOA or any day once admitted ≥ 2 days. ESR_DOW is no longer used by monitorDue. Diabetics (isDiabetic, dm match on comorbid/diagnosis): FBS / PPBS when none in the last 2 days.
+  old; none yet (wound cases only) → day 2 from DOA or any day once admitted ≥ 2 days. ESR_DOW is no longer used by monitorDue.
+- Due TOMORROW (dueTomorrow in js/data.js = due by monitorDue(c, unit, todayISO(1)) and not already due today): 🗓 line at the top of the
+  rounds due panel, and a pop-up (Notify.esrTomorrowPopup in js/notify.js, #modal) for house surgeons / PGs (forMe) when the app opens —
+  list of patients + last date; once a day per phone (localStorage wm.notify.esrTom, set only when something was shown). No permission needed. Diabetics (isDiabetic, dm match on comorbid/diagnosis): FBS / PPBS when none in the last 2 days.
 - Save writes a row (today) into the case's chart of that type, made if missing; tagSpecs also makes charts.auto_inflam / auto_dm for
   active wound / diabetic / CKD cases. CKD (isCKD, rft match on comorbid/diagnosis): RFT (urea, creat, Na, K) into the RFT chart when
   none in 2 days. Blood transfusion to-do marked done (lastTransfusion: c.tasks done + TRANSFUSION_RE, doneAt) → "Repeat CBC" from the
