@@ -247,6 +247,9 @@
   (CONSENT_SCOPE_RE), paeds (CONSENT_PAEDS_RE, no fracture), pelvis; the three elective forms take no CONSENT_MORE extras.
   c.minor === true forces parent wording (used for the blank paediatric form). exit = "Implant exit (any limb)" (கை / கால்),
   consentTpl "exit" forces exit wording; tumour (CONSENT_TUMOUR_RE, checked before arthroplasty, not spine) — no extras; normal exits still use their own limb form via CONSENT_EXIT_RE on the plan.
+- Amputation forms (CONSENT_AMP in js/consent.js): amputation (lower) / amputationUpper, auto when the plan matches CONSENT_AMP_RE
+  (amputation, disarticulation, stump, refashion); revision (plan REVISION/STUMP or diagnosis already says amputation) → CONSENT_AMP_REV_OPEN.
+  Risks: anaesthesia, blood, higher level / re-amputation, stump problems + neuroma, phantom pain + prosthesis, DVT (lower), SSI. No extras.
 - Also CONSENT_MORE (first 2 by CONSENT_MORE_ORDER): tumour recurrence/HPE, open # debridement/flap/amputation, child growth plate,
   hip DVT/PE/pneumonia/bedsore (+AVN for NOF fixation), nail fat embolism/malrotation, ex-fix pin tract, K-wire / CRPP / PPX pin tract,
   wire loosening + removal at 3–6 weeks, tension band wiring / cerclage (tbw: buried wires prominent / loosen / break, removal

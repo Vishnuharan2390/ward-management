@@ -117,6 +117,24 @@ const CONSENT_TPLS = {
 
 CONSENT_TPLS.pelvis = { ...CONSENT_TPLS.lower, label: 'Pelvis / acetabulum', bone: 'இடுப்பு', paras: CONSENT_TPLS.lower.paras.map((t) => t.replace(/கால் எலும்பு/g, 'இடுப்பு எலும்பு')) };
 Object.assign(CONSENT_TPLS, CONSENT_FORMS_MORE);
+// Amputation (primary, or revision / stump closure): lower and upper limb.
+const CONSENT_AMP = (L, Lg) => [
+  `{NAME} ஆகிய நான் அரசு இராசாசி மருத்துவமனையில் அனுமதிக்கப்பட்டேன். என்னைப் பரிசோதனை செய்த மருத்துவர்கள் எனது ${Lg} பாதிக்கப்பட்ட பகுதியைக் காப்பாற்ற இயலாது என்றும், உயிரைக் காக்க அதனைத் துண்டித்து அகற்ற வேண்டும் என்றும் கூறினர். அதற்கு {PROC} அறுவை சிகிச்சை செய்ய வேண்டும் என்று கூறினர். ${Lg} ஒரு பகுதியை இழப்பதன் விளைவுகளைப் புரிந்துகொண்டு, இவ்வறுவை சிகிச்சைக்கு நான் என் மனப்பூர்வ சம்மதம் அளிக்கிறேன்.`,
+  CONSENT_ANAES,
+  'மேலும், அறுவை சிகிச்சையின் போது அதிக இரத்தம் இழப்பு ஏற்பட வாய்ப்புள்ளது என அறிவேன். அதற்கு இரத்தம் ஏற்றும் நிலை வரலாம் என அறிவேன். அவ்வாறு ஏற்றும் இரத்தத்தினால் ஒவ்வாமை ஏற்பட்டு உயிரிழக்க வாய்ப்புள்ளது என அறிவேன்.',
+  'மேலும், அறுவை சிகிச்சையின் போது தசை மற்றும் எலும்பின் நிலையைப் பொறுத்து, எதிர்பார்த்ததை விட மேலான அளவில் துண்டிக்க வேண்டிய நிலை வரலாம் என அறிவேன். துண்டிக்கப்பட்ட பகுதியில் தசை அழுகுதல், கிருமி தொற்று அல்லது புண் ஆறாமல் போனால், மீண்டும் சுத்தம் செய்யவோ (Debridement) மேலும் மேலான அளவில் மறு துண்டிப்பு (Re-amputation) செய்யவோ மறு அறுவை சிகிச்சை தேவைப்படலாம் என அறிவேன்.',
+  'மேலும், துண்டிக்கப்பட்ட பகுதியில் (Stump) தையல் பிரிதல், தோல் அழுகுதல், இரத்தம் கட்டுதல் (Haematoma), நரம்புக் கட்டி (Neuroma) காரணமாக வலி ஏற்படலாம் என்றும், எலும்பு முனை உறுத்துதல் அல்லது அருகிலுள்ள மூட்டு இறுக்கம் (Contracture) ஏற்படலாம் என்றும் அறிவேன்.',
+  `மேலும், துண்டிக்கப்பட்ட ${L} இன்னும் இருப்பது போன்ற உணர்வு (Phantom sensation) அல்லது வலி (Phantom limb pain) நீண்ட நாட்கள் இருக்கலாம் என அறிவேன். செயற்கை ${L} (Prosthesis) பொருத்தவும், அதனைப் பயன்படுத்தப் பழகவும் பயிற்சி (Rehabilitation) தேவைப்படும் என்றும், துண்டிக்கப்பட்ட ${L} மீண்டும் பழைய நிலைக்கு வராது என்றும் அறிவேன்.`,
+  ...(L === 'கால்' ? [CONSENT_DVT] : []),
+  CONSENT_SSI,
+  CONSENT_CLOSE,
+];
+// Revision / stump closure: the first paragraph says it was already amputated.
+const CONSENT_AMP_REV_OPEN = (Lg) => `{NAME} ஆகிய நான் அரசு இராசாசி மருத்துவமனையில் அனுமதிக்கப்பட்டேன். எனக்கு ஏற்கனவே ${Lg} ஒரு பகுதி துண்டித்து அகற்றப்பட்டது. என்னைப் பரிசோதனை செய்த மருத்துவர்கள் துண்டிக்கப்பட்ட பகுதியை (Stump) சீரமைத்து மூட {PROC} அறுவை சிகிச்சை செய்ய வேண்டும் என்று கூறினர். இவ்வறுவை சிகிச்சைக்கு நான் என் மனப்பூர்வ சம்மதம் அளிக்கிறேன்.`;
+const CONSENT_AMP_RE = /AMPUTAT|DISARTICULAT|RAY\s+(EXCISION|AMPUTATION)|STUMP|REFASHION/;
+const consentAmpRevision = (c) => /REVISION|RE-?\s?AMPUTAT|REFASHION|STUMP/.test(String(c?.plan || '').toUpperCase()) || /AMPUTAT|DISARTICULAT/.test(String(c?.diagnosis || '').toUpperCase());
+CONSENT_TPLS.amputation = { label: 'Amputation (lower limb)', bone: 'கால்', spine: false, title: 'அறுவை சிகிச்சைக்கான எடுத்துரைக்கப்பட்ட ஒப்புதல் படிவம்', paras: CONSENT_AMP('கால்', 'காலின்'), amp: true };
+CONSENT_TPLS.amputationUpper = { label: 'Amputation (upper limb)', bone: 'கை', spine: false, title: 'அறுவை சிகிச்சைக்கான எடுத்துரைக்கப்பட்ட ஒப்புதல் படிவம்', paras: CONSENT_AMP('கை', 'கையின்'), amp: true };
 // Implant exit for any limb (picked on the OT list, or for a blank form); limb cases normally get their own limb form in exit wording.
 CONSENT_TPLS.exit = { label: 'Implant exit (any limb)', bone: 'கை / கால்', spine: false, title: 'அறுவை சிகிச்சைக்கான எடுத்துரைக்கப்பட்ட ஒப்புதல் படிவம்',
   paras: [CONSENT_LIMB_OPEN('கை / கால்'), ...CONSENT_LIMB_RISKS('கை / கால்', 'கை / காலுக்கு', 'கை / காலைத்')] };
@@ -245,7 +263,7 @@ function consentExtras(c, kind) {
   if (consentIsExit(c)) return [];
   if (kind === 'cervical') return [CONSENT_EXTRA.spine('கைகள், கால்கள்')];
   if (kind === 'dorsolumbar') return [CONSENT_EXTRA.spine('கால்கள்')];
-  if (kind === 'arthroplasty' || kind === 'arthroscopy' || kind === 'paeds' || kind === 'tumour') return []; // these forms already say it
+  if (kind === 'arthroplasty' || kind === 'arthroscopy' || kind === 'paeds' || kind === 'tumour' || kind === 'amputation' || kind === 'amputationUpper') return []; // these forms already say it
   const out = [];
   const plan = String(`${c?.plan || ''} ${c?.procedureDone || ''}`).toUpperCase();
   const all = String(`${c?.diagnosis || ''} ${plan}`).toUpperCase();
@@ -284,6 +302,10 @@ function consentKind(c) {
     const all = `${dx} ${pl}`;
     const fracture = /FRACTURE|#|DISLOCATION|INJURY|TRAUMA/.test(dx);
     if (!consentIsExit(c)) {
+      if (CONSENT_AMP_RE.test(pl)) {
+        const low = CONSENT_RE.lower.test(all) || /\b(AK|BK|AKA|BKA)\b|ABOVE\s+KNEE|BELOW\s+KNEE|SYME|CHOPART|TRANS\s*(FEMORAL|TIBIAL|METATARSAL)/.test(all);
+        return !low && CONSENT_RE.upper.test(all) ? 'amputationUpper' : 'amputation';
+      }
       if (CONSENT_TUMOUR_RE.test(all) && !CONSENT_RE.cervical.test(dx) && !CONSENT_RE.spine.test(dx)) return 'tumour';
       if (!fracture && CONSENT_ARTHROPLASTY_RE.test(pl)) return 'arthroplasty';
       if (CONSENT_SCOPE_RE.test(all) && !/FRACTURE/.test(dx)) return 'arthroscopy';
@@ -564,7 +586,7 @@ const ConsentForm = (() => {
     const exit = consentIsExit(c);
     // Pelvis / acetabulum: "இடுப்பு எலும்பு" (hip bone) where the lower limb form says "கால் எலும்பு"
     const pelvic = (consentKind(c) === 'lower' && consentPelvic(c)) || consentKind(c) === 'pelvis';
-    const paras = tpl.paras.map((t, i) => (!exit ? t : i === 0 ? CONSENT_EXIT_OPEN(consentExitFracture(c)) : /கொண்டு அறுவை சிகிச்சை செய்யும் போது|\{SCREW\} செலுத்தும்/.test(t) ? CONSENT_EXIT_PARA(tpl.bone) : t))
+    const paras = tpl.paras.map((t, i) => (tpl.amp && i === 0 && consentAmpRevision(c) ? CONSENT_AMP_REV_OPEN(tpl.bone === 'கை' ? 'கையின்' : 'காலின்') : !exit || tpl.amp ? t : i === 0 ? CONSENT_EXIT_OPEN(consentExitFracture(c)) : /கொண்டு அறுவை சிகிச்சை செய்யும் போது|\{SCREW\} செலுத்தும்/.test(t) ? CONSENT_EXIT_PARA(tpl.bone) : t))
       .map((t) => (pelvic ? t.replace(/கால் எலும்பு/g, 'இடுப்பு எலும்பு') : t));
     // procedure-specific risks go just before the closing paragraph
     const extras = consentExtras(c, consentKind(c));
