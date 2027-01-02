@@ -663,16 +663,16 @@ function lastValueDate(c, keys) {
 // What rounds should ask for today: [{ k: 'inflam' | 'dm', title, why, keys, last }]
 function monitorDue(c, unitId, today = todayISO()) {
   const out = [];
-  const dow = new Date(today + 'T00:00:00').getDay();
-  if (isWoundCase(c)) {
+  {
+    // ESR / qCRP every 3 days: compound / wound cases, and any case that already has an ESR or qCRP (owner, 2 Jan 2027)
     const last = lastValueDate(c, ['esr', 'crp']);
-    const day = ESR_DOW[unitId];
-    const onDay = day === dow;
-    const stale = !last || daysSince(last) >= 7;
-    const d2 = !!c.doa && Math.round((new Date(today + 'T00:00:00') - new Date(c.doa + 'T00:00:00')) / 864e5) === 2; // day 2 from admission
-    if (last !== today && (d2 || onDay || (stale && (daysSince(c.doa) ?? 0) >= 2))) {
-      out.push({ k: 'inflam', title: 'ESR / qCRP', keys: [['esr', 'ESR'], ['crp', 'qCRP']], last,
-        why: d2 ? `day 2 from admission (DOA ${fmtDate(c.doa)})` : onDay ? `weekly — every ${DOW_NAMES[day]} for Unit ${unitId}` : last ? `overdue — last ${fmtDate(last)}` : 'not done yet' });
+    if (isWoundCase(c) || last) {
+      const d2 = !!c.doa && Math.round((new Date(today + 'T00:00:00') - new Date(c.doa + 'T00:00:00')) / 864e5) === 2; // day 2 from admission
+      const gap = last ? Math.round((new Date(today + 'T00:00:00') - new Date(last + 'T00:00:00')) / 864e5) : null;
+      if (last !== today && (gap >= 3 || (!last && (d2 || (daysSince(c.doa) ?? 0) >= 2)))) {
+        out.push({ k: 'inflam', title: 'ESR / qCRP', keys: [['esr', 'ESR'], ['crp', 'qCRP']], last,
+          why: last ? `every 3 days — last ${fmtDate(last)}` : d2 ? `day 2 from admission (DOA ${fmtDate(c.doa)})` : 'not done yet' });
+      }
     }
   }
   if (isCKD(c)) {

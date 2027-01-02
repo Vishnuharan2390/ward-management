@@ -897,7 +897,7 @@ const App = (() => {
   }
 
   // ---- Rounds: the latest values that are out of range, so nobody has to read through every result.
-  // ---- Rounds: routine ESR / qCRP (wound cases, weekly on the unit's day) and FBS / PPBS (diabetics, every
+  // ---- Rounds: routine ESR / qCRP (compound / wound cases and cases with an ESR already, every 3 days) and FBS / PPBS (diabetics, every
   // 2 days) — asked for here, saved straight into the case's chart (made if it isn't there).
   function dueHTML(c) {
     const due = monitorDue(c, Store.meta.unitId);

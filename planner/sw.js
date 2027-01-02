@@ -1,5 +1,5 @@
 // Callus Planner offline cache (its own scope: planner/). Bumped by tools/release.py.
-const VERSION = 'v275';
+const VERSION = 'v276';
 const CACHE = 'planner-' + VERSION;
 const SHELL = ['./', 'index.html', 'planner.js', 'planner.css', 'manifest.webmanifest', 'icon-192.png', 'apple-touch-icon.png',
   '../config.js', '../css/app.css', '../js/util.js', '../js/data.js', '../js/store.js'];
